@@ -1,0 +1,62 @@
+metrics:
+  accuracy:
+    overall_cer:
+      enabled: true
+      unit: percent
+      aggregation: corpus_level
+      lower_is_better: true
+
+    macro_depth_cer:
+      enabled: true
+      unit: percent
+      aggregation: mean
+      group_by: depth
+      lower_is_better: true
+
+    worst_depth_cer:
+      enabled: true
+      unit: percent
+      aggregation: max
+      group_by: depth
+      lower_is_better: true
+
+    std_depth_cer:
+      enabled: true
+      unit: percentage_point
+      aggregation: std
+      group_by: depth
+      ddof: 0
+      lower_is_better: true
+
+  efficiency:
+    rtf:
+      enabled: true
+      unit: ratio
+      aggregation: total_inference_time / total_audio_duration
+      lower_is_better: true
+
+    mean_latency:
+      enabled: true
+      unit: second
+      aggregation: mean
+      lower_is_better: true
+
+  resources:
+    peak_gpu_memory:
+      enabled: true
+      unit: MiB
+      measurement: process_gpu_memory
+      aggregation: max
+      lower_is_better: true
+
+benchmark:
+  batch_size: 1
+  warmup_runs: 5
+  repeat_runs: 3
+  synchronize_cuda: true
+  include_model_loading_time: false
+  include_audio_file_loading_time: false
+  include_model_preprocessing_time: true
+  include_decoding_time: true
+  include_postprocessing_time: true
+  include_vad_time: false
