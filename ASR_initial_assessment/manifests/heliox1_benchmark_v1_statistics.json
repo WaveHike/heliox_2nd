@@ -1,0 +1,101 @@
+{
+  "dataset_version": "heliox1_benchmark_v1",
+  "manifest_sha256": "2ac57842a6be5f82d0d7935d7c4d7dba6bdb41c6327bd7b87575425c34ef7e9a",
+  "data_root_relative_to_repo": "dataset/processed/heliox_data_processed_b1_16k_mono",
+  "sort_order": "audio_path ascending, POSIX relative path, Unicode code point order",
+  "review_basis": "Project owner confirmed manual review of the first-batch audio/text pairs.",
+  "inventory_relative_to_repo": "dataset_analysis/heliox_data_processed_b1_normalization_2026-10-27_183519/output_validation.csv",
+  "reference_char_rule": "NFKC, lowercase, exclude whitespace and Unicode punctuation; no OpenCC.",
+  "num_utterances": 391,
+  "total_audio_duration_seconds": 2065.7009375,
+  "sample_rate_counts": {
+    "16000": 391
+  },
+  "num_depths": 7,
+  "by_depth_m": {
+    "12": {
+      "count": 56,
+      "duration_seconds": 276.24125,
+      "reference_chars": 1008
+    },
+    "25": {
+      "count": 56,
+      "duration_seconds": 276.2465625,
+      "reference_chars": 1005
+    },
+    "44": {
+      "count": 55,
+      "duration_seconds": 288.225625,
+      "reference_chars": 1003
+    },
+    "65": {
+      "count": 56,
+      "duration_seconds": 285.7225625,
+      "reference_chars": 1007
+    },
+    "88": {
+      "count": 56,
+      "duration_seconds": 311.6065,
+      "reference_chars": 1008
+    },
+    "114": {
+      "count": 56,
+      "duration_seconds": 310.4813125,
+      "reference_chars": 1011
+    },
+    "130": {
+      "count": 56,
+      "duration_seconds": 317.177125,
+      "reference_chars": 1008
+    }
+  },
+  "num_speakers": 4,
+  "by_speaker": {
+    "duan": {
+      "count": 98,
+      "duration_seconds": 521.599875,
+      "reference_chars": 1765
+    },
+    "pan": {
+      "count": 98,
+      "duration_seconds": 456.9204375,
+      "reference_chars": 1765
+    },
+    "ren": {
+      "count": 97,
+      "duration_seconds": 579.243,
+      "reference_chars": 1759
+    },
+    "xu": {
+      "count": 98,
+      "duration_seconds": 507.93762499999997,
+      "reference_chars": 1761
+    }
+  },
+  "by_sentence_type": {
+    "long": {
+      "count": 84,
+      "duration_seconds": 1402.479125,
+      "reference_chars": 4788
+    },
+    "short": {
+      "count": 307,
+      "duration_seconds": 663.2218125,
+      "reference_chars": 2262
+    }
+  },
+  "duration_seconds": {
+    "min": 0.685625,
+    "max": 25.9755625,
+    "mean": 5.283122602301789
+  },
+  "total_reference_chars": 7050,
+  "anomalies": {
+    "core_integrity_errors": 0,
+    "over_25s_count": 2,
+    "over_25s_paths": [
+      "LongSentences/88m/ren/noisy_1.wav",
+      "LongSentences/88m/ren/noisy_2.wav"
+    ]
+  }
+}

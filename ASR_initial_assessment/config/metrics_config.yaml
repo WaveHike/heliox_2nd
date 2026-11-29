@@ -1,3 +1,4 @@
+schema_version: "2.0"
 metrics:
   accuracy:
     overall_cer:
@@ -60,3 +61,10 @@ benchmark:
   include_decoding_time: true
   include_postprocessing_time: true
   include_vad_time: false
+  protocol: offline_v1
+  accuracy_run_id: run_01
+  gpu_memory_backend: nvml
+  gpu_memory_sample_interval_ms: 20
+  normalization_version: zh_v1
+  seed: 42
+  failure_policy: full_deletion_and_incomplete_run

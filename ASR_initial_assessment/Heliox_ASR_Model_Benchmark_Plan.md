@@ -3,7 +3,7 @@
 > 文件名：`Heliox_ASR_Model_Benchmark_Plan.md`  
 > 版本：v2.0（工程实施版） | 2026-11-27  
 > 项目：`heliox_2nd/ASR_initial_assessment`  
-> 当前状态：方案设计，尚未执行模型下载、推理或训练。  
+> 当前状态：第一批清单已冻结，基础框架已通过合成音频和 A40 测量验证。SenseVoiceSmall 已通过 4 条开发音频 Smoke 和 12 条开发音频三次 Pilot，正式清单尚未用于该模型推理。其余七个适配器待接入。
 > 本文件是后续 Codex 开发的统一实施规范；七项核心指标、统计口径和输出字段以本版为准。原 v1.0 的模型调研与参考文献仍可单独保留，不在本版重复大篇幅调研。
 
 ## 1. 项目目标与范围
@@ -65,23 +65,14 @@ BENCHMARK_METRICS = [
 
 ### 3.1 已知信息及核验要求
 
-项目此前 `heliox_vad_alignment_plan.md` 记录二期原始数据：29 个工况、269 个单声道 96 kHz WAV、总录音约 16.05 小时，其中 195 个语音候选、56 个背景/底噪文件、18 个用途未知编号文件；两类编码为 PCM24 与 IEEE float32，27/29 工况有可读 DOCX。这些是历史文件级盘点，不是当前磁盘重新扫描结果，更不是 16.05 小时已标注有效语音。
-
-近期项目中出现的候选派生音频路径（以用户曾提供的代码为线索，不保证实际存在或对齐完成）：
-
-```text
-/media/xlt/203A28373A280C7A/heliox_2nd/dataset/processed/heliox_dataset2_processed1/
-└── depth_*m/rec_new/
-```
-
-如果本地已有对应转录文件或 manifest，优先检查并复用。不得假定音频文件名与脚本行一一对应，禁止仅按目录名或文件排序强行配对。必须查明音频实际采样率、时长、说话人、深度、来源录音、标注状态与同源重复情况。路径解析如 `depth_118m` 仅为候选深度元数据，最终以采集/标注记录核对。未知深度不得编造。
+第一批基准评测使用项目根目录下的 `dataset/processed/heliox_data_processed_b1_16k_mono/`。项目负责人已确认本批音文完成人工审核。构建时读取同目录同 stem 的 WAV/TXT，并对照预处理盘点表 `dataset_analysis/heliox_data_processed_b1_normalization_2026-10-27_183519/output_validation.csv` 核验逐文件身份。深度与说话人取自该盘点表确认的相对路径。
 
 ### 3.2 主评测集准入条件
 
 - 音频为已经切分的有效目标语音；参考文本是实际听到的内容 `spoken_text`，不是未经复核的朗读脚本 `script_text`。
 - 参考文本非空（标准化后仍非空），人工确认对齐；噪声、纯静音、听不清和未复核片段单独登记，不混入主 CER。
 - 所有模型使用同一共享的单声道 16 kHz 输入派生版本；原始 96 kHz 数据保留，抗混叠重采样一次，记录工具版本与 hash。若具体模型需要另一输入表示，适配器进行必要的确定性格式转换并记录，不允许额外声学增强。
-- 建议主评测片段上限 25 秒，实际阈值取主测模型共同支持范围，由 smoke test 确认并在冻结前确定。超长片段通过人工可信边界重新切分或单独评估，禁止各模型随意裁剪不同内容。
+- 第一批完整保留两条超过 25 秒的片段，以 `over_25s=true` 标记。在模型接入验证中检查最长输入能否完整转录。
 - 同一音频 SHA-256、同源录音不同设备副本、相互重叠区间等不得重复计入主榜。按深度数值（米）分组，同一深度的多场次可合并，保留气体比例等元数据。
 - 每个深度报告样本数、参考字符数、语音时长；不设未经论证的硬性最小样本阈值。样本不足时标注不稳定，优先补标；不得根据模型分数删深度。深度与氧气比例、日期等可能耦合，分深度结果描述联合工况，不推断单独因果效应。
 
@@ -93,13 +84,13 @@ BENCHMARK_METRICS = [
 
 ### 3.4 统一输入 manifest
 
-文件：`manifests/selection_v1.jsonl`。每行一条 JSON 对象，以下为结构示意（null 为待真实填充的字段，不是可直接运行的样本）：
+文件：`manifests/heliox1_benchmark_v1.jsonl`。将数据根目录与记录的 `audio_path` 拼接即可定位 WAV。同路径换成 `.txt` 即为参考文本。按 POSIX 相对路径以 Unicode 码点升序写入 UTF-8 JSONL，行尾 LF。`utterance_id` 为去掉扩展名的完整相对路径。
 
-```json
-{"utterance_id":null,"audio_path":null,"audio_sha256":null,"source_id":null,"session_id":null,"speaker_id":null,"depth":null,"oxygen_pct":null,"helium_pct":null,"text_type":null,"sample_rate":16000,"audio_duration":null,"reference":null,"script_text":null,"raw_start_sec":null,"raw_end_sec":null,"alignment_status":null,"review_status":null,"split":"selection"}
-```
+每行包含 `utterance_id`、`audio_path`、`reference`、`depth`（整数米）、`speaker_id`、`sentence_type`（long/short）、`sample_rate`、`audio_duration`（秒）、`over_25s`、`review_status`（human_reviewed）、`audio_sha256`、`text_sha256`、`split`（selection）。两个哈希均覆盖完整文件字节。参考文本用 UTF-8-sig 解码，去掉末尾换行。结果记录中的 `text_type` 取自清单的 `sentence_type`。
 
-必填：`utterance_id`（稳定且唯一）、`audio_path`、`audio_sha256`、`source_id`、`session_id`、`depth`（有限非负数，单位 m）、`sample_rate`、`audio_duration`（正数，s）、`reference`、`review_status`、`split`；其余允许 null（不猜测未知元数据），但来源时间戳若可获取应保留。`reference` 必须是人工复核转录。相对路径以配置的数据根目录解析，不随工作目录改变。音频时长以实际读取后的样本数 / 采样率为准。
+`source_clip_path` 是相对于项目根目录的原始切片路径，`source_clip_sha256` 取自预处理盘点表。采集母带 `source_id`、场次 `session_id`、`oxygen_pct` 和 `helium_pct` 无逐条确证时填 null。
+
+从评估目录执行 `/home/xlt/anaconda3/envs/SEWATER/bin/python scripts/build_manifest.py`。全部完整性及盘点验收检查通过后生成 JSONL、统计 JSON 和最后写入的 SHA-256 校验文件。重复执行验证既有文件字节。数据变更需使用新版本。可在 `manifests/` 中执行 `sha256sum -c heliox1_benchmark_v1.sha256` 核验 JSONL；完整核验请重跑构建器。
 
 ## 4. 七项指标：唯一统计口径
 
@@ -268,7 +259,7 @@ benchmark:
 | 字段 | 类型/约束 | 说明 |
 |---|---|---|
 | `experiment_id`, `model_id`, `run_id`, `utterance_id` | string，非空 | 稳定标识；resume 以联合主键判断 |
-| `audio_path`, `audio_sha256`, `source_id`, `session_id` | string | 与冻结 manifest 一致 |
+| `audio_path`, `audio_sha256`, `source_id`, `session_id` | 路径及哈希为 string，来源与场次可为 null | 与冻结 manifest 一致 |
 | `depth` | number，m | 规范数值，禁止同一深度混用 `100m` 与 `100` |
 | `speaker_id`, `text_type` | string 或 null | 辅助分析元数据，不编造 |
 | `reference`, `hypothesis` | string；异常时 hypothesis=null | 真实参考文本与原始模型转录 |
@@ -542,8 +533,9 @@ ASR_initial_assessment/
 │   └── dataset_config.yaml       # 新：只读数据根路径、manifest 与派生路径
 ├── manifests/
 │   ├── source_audit.jsonl
-│   ├── selection_v1.jsonl
-│   ├── selection_v1_metadata.json
+│   ├── heliox1_benchmark_v1.jsonl
+│   ├── heliox1_benchmark_v1.sha256
+│   ├── heliox1_benchmark_v1_statistics.json
 │   ├── exclusions.jsonl
 │   └── split_audit.json
 ├── benchmark/
@@ -729,26 +721,23 @@ fixture_peak_gpu_memory = 1024.0
 | P6 | 获准后在同一冻结选型集上正式执行三次重复 | 8 模型 summary、完整状态与重复日志 |
 | P7 | 自动生成论文表与图、完成 Pareto 与研究潜力分析 | 选型报告，保留 2–3 个模型；最终测试仍未使用 |
 
-拟开发命令（示意，当前目录还没有这些脚本，不宣称可直接运行）：
+现有入口包括清单构建、pytest 和 `python -m benchmark.runner`。实际 GPU 测试须将环境变量 `BENCHMARK_TEST_GPU_UUID` 和 `CUDA_VISIBLE_DEVICES` 设为目标 GPU 的完整 UUID。下列 audit、leakage、smoke 及论文导出脚本仍为拟开发命令。
 
 ```bash
 cd /media/xlt/203A28373A280C7A/heliox_2nd/ASR_initial_assessment
 
 # P0–P3：不下载权重，不正式跑 ASR
 python scripts/audit_dataset.py --config config/dataset_config.yaml --read-only
-python scripts/build_manifest.py --config config/dataset_config.yaml --split selection
-python scripts/check_leakage.py --manifest manifests/selection_v1.jsonl
+/home/xlt/anaconda3/envs/SEWATER/bin/python scripts/build_manifest.py
+python scripts/check_leakage.py --manifest manifests/heliox1_benchmark_v1.jsonl
 python -m pytest tests/ -q
 
 # P4：仅在用户允许且权重已存在后运行
 python scripts/smoke_test.py --model-id whisper_large_v3 --max-samples 10
 
 # P6：仅在用户批准正式评测后运行
-python scripts/run_benchmark.py \
-  --manifest manifests/selection_v1.jsonl \
-  --model-registry config/model_registry.yaml \
-  --metrics-config config/metrics_config.yaml \
-  --model-id whisper_large_v3 --resume
+python -m benchmark.runner --model-id sensevoice_small \
+  --warmup development/sensevoice/warmup/{01,02,03,04,05}.wav
 
 # 所有模型完成后汇总
 python scripts/summarize_results.py --results results --output reports/tables
