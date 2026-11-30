@@ -1,0 +1,74 @@
+"""Plain offline Mandarin Paraformer-large using FunASR's local PyTorch path."""
+import gc
+import hashlib
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from benchmark.adapters.base import ASRAdapter
+from benchmark.timing import synchronize_device
+
+
+CHECKPOINT = "iic/speech_paraformer-large_asr_nat-zh-cn-16k-common-vocab8404-pytorch"
+ASSETS = {"model.pt", "config.yaml", "configuration.json", "tokens.json", "am.mvn", "seg_dict"}
+
+
+class ParaformerAdapter(ASRAdapter):
+    def load(self, cfg):
+        from funasr import AutoModel
+
+        if getattr(self, "engine", None) is not None:
+            raise RuntimeError("adapter already loaded")
+        if (cfg["checkpoint_id"] != CHECKPOINT or cfg["batch_size"] != 1 or cfg["device"] != "cuda:0"
+                or cfg["language"] != "zh" or cfg["task"] != "transcribe" or cfg.get("quantization")
+                or any(cfg[k] for k in ("vad_enabled", "punc_enabled", "hotword_enabled", "external_lm_enabled", "use_itn"))
+                or cfg["decoding"] != {"decoding_ctc_weight": 0.0, "lm_weight": 0.0, "pred_timestamp": False}):
+            raise ValueError("unsupported offline Paraformer protocol")
+        root = Path(cfg["local_model_path"])
+        if root.name != cfg["revision"] or set(cfg["asset_sha256"]) != ASSETS:
+            raise ValueError("expected a pinned local Paraformer checkpoint")
+        for name, expected in cfg["asset_sha256"].items():
+            digest = hashlib.sha256()
+            with (root / name).open("rb") as stream:
+                for chunk in iter(lambda: stream.read(8 << 20), b""):
+                    digest.update(chunk)
+            if digest.hexdigest() != expected:
+                raise ValueError("checkpoint SHA-256 mismatch: " + name)
+        self.device = cfg["device"]
+        dtype = {"fp16": torch.float16, "fp32": torch.float32}[cfg["requested_precision"]]
+        self.engine = AutoModel(model=str(root), device=self.device, batch_size=1, disable_update=True,
+                                trust_remote_code=False, ignore_init_mismatch=False, disable_pbar=True, fp16=dtype == torch.float16,
+                                seed=42, **cfg["decoding"])
+        model = self.engine.model.eval()
+        params = list(model.parameters())
+        if type(model).__name__ != "Paraformer" or not all(
+                p.dtype == dtype and p.device == torch.device(self.device) for p in params):
+            raise RuntimeError("unexpected model, parameter precision or device")
+        return dict(backend="funasr", precision=cfg["requested_precision"], parameter_dtype=str(dtype),
+                    frontend_input="float32", revision=cfg["revision"], weight_bytes=(root / "model.pt").stat().st_size,
+                    parameter_count=sum(p.numel() for p in params))
+
+    def transcribe(self, waveform, sample_rate):
+        self.raw_text = None
+        if (sample_rate != 16000 or not isinstance(waveform, np.ndarray) or waveform.ndim != 1
+                or waveform.dtype != np.float32 or not waveform.size):
+            raise ValueError("expected a complete mono 16 kHz float32 waveform")
+        result = self.engine.generate(input=waveform, fs=16000, batch_size=1, cache={})
+        if not isinstance(result, list) or len(result) != 1 or not isinstance(result[0], dict):
+            raise ValueError("expected one FunASR transcription")
+        raw = result[0].get("text")
+        if not isinstance(raw, str):
+            raise TypeError("FunASR transcription must contain text")
+        self.raw_text = raw
+        return raw.strip()
+
+    def synchronize(self):
+        synchronize_device(self.device)
+
+    def close(self):
+        self.engine = None
+        self.raw_text = None
+        gc.collect()
+        if torch.cuda.is_initialized():
+            torch.cuda.empty_cache()

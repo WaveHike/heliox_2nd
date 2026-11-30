@@ -1,0 +1,220 @@
+{
+  "metadata_path_edits": [],
+  "verified_before_and_after": [
+    {
+      "metrics": {
+        "run_01/run_summary.json": {
+          "macro_depth_cer": 73.39946534749366,
+          "mean_latency": 0.12176965804092094,
+          "overall_cer": 73.43262411347517,
+          "peak_gpu_memory": 1412.0,
+          "rtf": 0.02304880412729158,
+          "std_depth_cer": 29.566481271640736,
+          "worst_depth_cer": 101.38888888888889
+        },
+        "run_02/run_summary.json": {
+          "macro_depth_cer": 73.39946534749366,
+          "mean_latency": 0.1235574995933591,
+          "overall_cer": 73.43262411347517,
+          "peak_gpu_memory": 1408.0,
+          "rtf": 0.023387210347820934,
+          "std_depth_cer": 29.566481271640736,
+          "worst_depth_cer": 101.38888888888889
+        },
+        "run_03/run_summary.json": {
+          "macro_depth_cer": 73.39946534749366,
+          "mean_latency": 0.12464896243478353,
+          "overall_cer": 73.43262411347517,
+          "peak_gpu_memory": 1380.0,
+          "rtf": 0.023593804614807826,
+          "std_depth_cer": 29.566481271640736,
+          "worst_depth_cer": 101.38888888888889
+        },
+        "summary.json": {
+          "macro_depth_cer": 73.39946534749366,
+          "mean_latency": 0.12332537335635452,
+          "overall_cer": 73.43262411347517,
+          "peak_gpu_memory": 1412.0,
+          "rtf": 0.023343273029973445,
+          "std_depth_cer": 29.566481271640736,
+          "worst_depth_cer": 101.38888888888889
+        }
+      },
+      "new": "results/sensevoice_small/benchmark/heliox1_benchmark_v1/fp32_v1",
+      "old": "results/8a49c4aca6cc48bce21814e0ab09451f763d301c895a5c95cc132bf237a4d49f/sensevoice_small",
+      "sha256": {
+        "environment.json": "1ca8a5e90ba5b895249b7a81ba0f583bb85da7474171a946eb19167fec6b49e1",
+        "resolved_config.yaml": "247d48e41ffdfee68cedccfe0276b8d0a90a4a367a3e1baf5c1130d009eee41f",
+        "run_01/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run_01/gpu_memory.jsonl": "9fed5a84a3a72a2b7da596b30e4ec9543eb941adee3834705ae944bc74bf59c9",
+        "run_01/run_summary.json": "07ffa068b2330533ef0ee35b5787bd49b92addd5e171a0593a41723ed5f1d04e",
+        "run_01/utterance_results.jsonl": "b90cf19fe6cbcd24e215d487092ccbd4e12648e98c72771d3257429e16412567",
+        "run_01/worker.log": "cf10f7a9ddf2da869594edec18a93fcda7ccfe8c144f4a5df489b5730a44e9be",
+        "run_01/worker_state.json": "3595566ff3962de14d54d20c1c7f4cb274b9bbf3448634122201a28a10d95d1d",
+        "run_02/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run_02/gpu_memory.jsonl": "a0264bf8361c41440ee4584858ac36742d429554997b5ba7db525335db8598db",
+        "run_02/run_summary.json": "852b533dda82cba609a16d6d7d7e3e71731a63a204666b9e49487a7a91d42c3e",
+        "run_02/utterance_results.jsonl": "0c54fe8cd8fc0981d38efc712895a3fe132cdbc3c34fc5d4cbaeb8c1c8c0163b",
+        "run_02/worker.log": "f7ddd4366d186acc32bd25fe4e653f3d99f7eae356fe12e1071248d5e3c2a1bb",
+        "run_02/worker_state.json": "23b7745c85070f83a1865b1a677c88553bd804983245b89e9a06c0ccf1e15df3",
+        "run_03/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run_03/gpu_memory.jsonl": "c540fc11b17e9d6a41806d6df74f97dcc94d59b9b68a55dda2388c795bc3f8ec",
+        "run_03/run_summary.json": "04c5f82791c599cb9bdce2b01a9330178666e77a02b3b7debe398ae45f39d507",
+        "run_03/utterance_results.jsonl": "55da8762ef9cd10e34838e414aa0f62d586c5c54bd26224322ab1f5354d8ed2d",
+        "run_03/worker.log": "802c56f400126cfdbc2182000f83a420fdae1b9ec1f66b5f81b72a24976550be",
+        "run_03/worker_state.json": "15f9223eddaa81cfe1d8eb8fb795fecb02e7d60a74e9ef4507a5f5898f6eaee3",
+        "summary.json": "fa56b6318fbdc0747e3a550924af1937c9509fae2153bdd3e142aff4357cc3c7"
+      }
+    },
+    {
+      "metrics": {
+        "run_01/run_summary.json": {
+          "macro_depth_cer": 49.0209674258754,
+          "mean_latency": 0.13617547400099284,
+          "overall_cer": 78.21656050955414,
+          "peak_gpu_memory": 1350.0,
+          "rtf": 0.0072766773162616216,
+          "std_depth_cer": 32.75168164949981,
+          "worst_depth_cer": 90.79754601226993
+        },
+        "run_02/run_summary.json": {
+          "macro_depth_cer": 49.0209674258754,
+          "mean_latency": 0.1358660625834697,
+          "overall_cer": 78.21656050955414,
+          "peak_gpu_memory": 1350.0,
+          "rtf": 0.007260143597104041,
+          "std_depth_cer": 32.75168164949981,
+          "worst_depth_cer": 90.79754601226993
+        },
+        "run_03/run_summary.json": {
+          "macro_depth_cer": 49.0209674258754,
+          "mean_latency": 0.1369879536659937,
+          "overall_cer": 78.21656050955414,
+          "peak_gpu_memory": 1350.0,
+          "rtf": 0.0073200930076084535,
+          "std_depth_cer": 32.75168164949981,
+          "worst_depth_cer": 90.79754601226993
+        },
+        "summary.json": {
+          "macro_depth_cer": 49.0209674258754,
+          "mean_latency": 0.13634316341681874,
+          "overall_cer": 78.21656050955414,
+          "peak_gpu_memory": 1350.0,
+          "rtf": 0.007285637973658039,
+          "std_depth_cer": 32.75168164949981,
+          "worst_depth_cer": 90.79754601226993
+        }
+      },
+      "new": "results/sensevoice_small/pilot/fp32_v1",
+      "old": "results/sensevoice_pilot/093542febafe64f96df6174acc2c7b519302f39959b2a476f1a407529caf3b07/sensevoice_small",
+      "sha256": {
+        "environment.json": "1ca8a5e90ba5b895249b7a81ba0f583bb85da7474171a946eb19167fec6b49e1",
+        "pilot_verification.json": "41e1e7971728980b89fb9ac849a67aca1f4b3b27753b5c42bdbbb43c58c17950",
+        "resolved_config.yaml": "4abd91420caf8fa457d362f75a7a91b624322f3b7a76d19b8b8dc7d9677e3ca8",
+        "run_01/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run_01/gpu_memory.jsonl": "a8538aeb29f2f0bdb31d22e091946655f700cf909d38d9cca986818ef11b8fc0",
+        "run_01/run_summary.json": "ccc8428924f33a86347877c1fd5b58c69ca56a946d98dc6f50511af3016faf54",
+        "run_01/utterance_results.jsonl": "729753d8bb4fd40d1911daa4c46a8c1bcb2b319aa69ac760d4f13049b1a2e68e",
+        "run_01/worker.log": "6c57da8464b821a1756cba003adcd34f720207350e5f97f461ad99c7516d5f16",
+        "run_01/worker_state.json": "82705337b3df251c0603eacdf1e47c4d3e13929f449d25a0367976905fb2c1b1",
+        "run_02/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run_02/gpu_memory.jsonl": "5d68d21e5296c5045bf5ad132191a7bc597ce0158eebc354818d5ec1ac655ac4",
+        "run_02/run_summary.json": "a7cc5e09b021c35213fc6670247ff0327c50bd8d9e02b9ba15c948ca98187e43",
+        "run_02/utterance_results.jsonl": "9d08ace1a9dbf55b71777101713c5479548f0bd0b3c5c0f762eefe01363bb8e5",
+        "run_02/worker.log": "4fb2bebed19a36671a8f6e506e89dc1f83ac4ee5c7c967d154100482add190ec",
+        "run_02/worker_state.json": "b1c5427115e639a17605098d807e02ca1acd897ad5dea9dc0c38fd902c7eae89",
+        "run_03/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run_03/gpu_memory.jsonl": "76e2474c2e5fe83c37cd1b1116ec184ec3d91b8d6731968e6cee98f234a11e34",
+        "run_03/run_summary.json": "1cc0d99f2f835d4298fefaa13a66437964f7adc620e327fc1ba3bbb0fd120db3",
+        "run_03/utterance_results.jsonl": "70d8f27eb7618a3005638105c92299769cd116cfdb49f170200c0643ce842715",
+        "run_03/worker.log": "3ca388b4deef96685114e8b3626338d2bbf59c44ac225dac774eff3413779ded",
+        "run_03/worker_state.json": "246e0f566fa80588ebf95bd0f4902b2ede436cc7b3badaa7af738e3915e761b9",
+        "summary.json": "769bb92dcf4f986bddabf64f40462862859854baf38b6facb49303ae245019f8"
+      }
+    },
+    {
+      "metrics": {},
+      "new": "results/sensevoice_small/smoke/fp16",
+      "old": "results/sensevoice_smoke_fp16",
+      "sha256": {
+        "gpu_memory.jsonl": "325a342cd5bc81ec6728c23fb140ad3af187a42b010d6b741e60053f2a4b6e93",
+        "smoke.json": "1e8638d57a0d3409537f33f2a3502188828d2d18d7ba0e3c5025a3db94bb23aa"
+      }
+    },
+    {
+      "metrics": {},
+      "new": "results/sensevoice_small/smoke/fp32",
+      "old": "results/sensevoice_smoke_fp32",
+      "sha256": {
+        "gpu_memory.jsonl": "32e044164dc30312910e57f133e7d0c1a3fba4a8dc64fe2adea1ed6d2a265624",
+        "long_input_check.json": "35f020aeb2d6fd2a89040860a7319672fd281d899de177a46e8c7a1207120ced",
+        "smoke.json": "7404912584c66b2e2ef4982b96fc0fcf4c6dde3aab1593712811ac19c31da9f3"
+      }
+    },
+    {
+      "metrics": {
+        "run_01/run_summary.json": {
+          "macro_depth_cer": 58.33333333333333,
+          "mean_latency": 0.0001629570000053112,
+          "overall_cer": 60.0,
+          "peak_gpu_memory": 306.0,
+          "rtf": 0.0008147850000265557,
+          "std_depth_cer": 8.333333333333329,
+          "worst_depth_cer": 66.66666666666666
+        },
+        "run_02/run_summary.json": {
+          "macro_depth_cer": 58.33333333333333,
+          "mean_latency": 0.00011674100035937347,
+          "overall_cer": 60.0,
+          "peak_gpu_memory": 306.0,
+          "rtf": 0.0005837050017968674,
+          "std_depth_cer": 8.333333333333329,
+          "worst_depth_cer": 66.66666666666666
+        },
+        "run_03/run_summary.json": {
+          "macro_depth_cer": 58.33333333333333,
+          "mean_latency": 0.00011319099970326836,
+          "overall_cer": 60.0,
+          "peak_gpu_memory": 306.0,
+          "rtf": 0.0005659549985163418,
+          "std_depth_cer": 8.333333333333329,
+          "worst_depth_cer": 66.66666666666666
+        },
+        "summary.json": {
+          "macro_depth_cer": 58.33333333333333,
+          "mean_latency": 0.00013096300002265102,
+          "overall_cer": 60.0,
+          "peak_gpu_memory": 306.0,
+          "rtf": 0.000654815000113255,
+          "std_depth_cer": 8.333333333333329,
+          "worst_depth_cer": 66.66666666666666
+        }
+      },
+      "new": "results/_framework_tests/mock/v1",
+      "old": "results/cc5f26557be8162c823014128ed9a86d9359e0f757b63ed77099d61e3e1c8908/mock",
+      "sha256": {
+        "environment.json": "1ca8a5e90ba5b895249b7a81ba0f583bb85da7474171a946eb19167fec6b49e1",
+        "resolved_config.yaml": "77a0a15e59b9f54365e0062815df68574d12ccf3ba6deebb1314766eb45e6edb",
+        "run_01/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run_01/gpu_memory.jsonl": "176122bc9b50450da1ed8f26626a44faec221862dd6faccaeb2eb43d64259a93",
+        "run_01/run_summary.json": "3c36175ba1aa62773a25aff5f988f1b0e19f3d305ac547f858be335bb51f6645",
+        "run_01/utterance_results.jsonl": "8719a01e8b5bd93f6911ae11e88ced8cc83e81536f97e5a3175a333cb00236b6",
+        "run_01/worker.log": "282cd44a655b0a65e5d80174f8a35f9518246365156ee0e13ce57b31c08c7216",
+        "run_01/worker_state.json": "54109e4d705805f814807263e5afdc8329f273e54619cfa7591fd60226d9a53b",
+        "run_02/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run_02/gpu_memory.jsonl": "c899e6d3011254be637916c047a75c75faa06b0f11dd4e4604bdd9122c60a252",
+        "run_02/run_summary.json": "b4624fdfb698686559091b48f9d005a812ea6b1831273cb52da8a4bfe3a7f521",
+        "run_02/utterance_results.jsonl": "1e37b0070b3bfa6a9d8f123ddd3d2646984fff9f2639e8ea5191dad0172b955c",
+        "run_02/worker.log": "a503b784f7c3908072c9149ea86ed3f2410540bbf534b6146894932455814d42",
+        "run_02/worker_state.json": "48977cfd2878174c9a6418e52e3d38270b9c8a2a9bc66641736d3a745480375a",
+        "run_03/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run_03/gpu_memory.jsonl": "0546b769fc17946bcd16b4e60d307e3d5b382b7d04bf7f649143bf9e1de44d57",
+        "run_03/run_summary.json": "29a593195c110c0ad00b1e6ff29e3bf0c0f41fbc18510256853abedbeb874b97",
+        "run_03/utterance_results.jsonl": "7bd3e832f8aa1b1f43700ecf630a9f4be422eee797010b6a6997feb1d2a8bd13",
+        "run_03/worker.log": "89b1018132cac979b5b2be482ac3f74302a82f10f69662e16f874d30765cac09",
+        "run_03/worker_state.json": "2d1eeff32cb164860ddc38f16dd067a481e5bc111dc89d042994c76075b78a65",
+        "summary.json": "d60e4dde7f7e153147f2b835dc4e604c2f028d8f15b6ec0d88a8e9b9252ec028"
+      }
+    }
+  ]
+}

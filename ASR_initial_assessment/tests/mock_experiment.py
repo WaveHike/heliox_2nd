@@ -72,10 +72,10 @@ def fixture(base, device, fail=False):
     return registry, warmup, manifest, root
 
 
-def run_fixture(base, device, fail=False, output_root=None):
+def run_fixture(base, device, fail=False, output_root=None, config_version=None, resume=False):
     registry, dev, manifest, root = fixture(base, device, fail)
     return run_experiment("mock", registry, dev, output_root or base / "results",
-                          manifest=manifest, data_root=root, synthetic=True)
+                          manifest=manifest, data_root=root, synthetic=True, config_version=config_version, resume=resume)
 
 
 if __name__ == "__main__":
@@ -83,8 +83,11 @@ if __name__ == "__main__":
     p.add_argument("--work-dir", required=True, type=Path)
     p.add_argument("--device", choices=("cpu", "cuda:0"), default="cpu")
     p.add_argument("--output-root", type=Path)
+    p.add_argument("--config-version", default="v1")
+    p.add_argument("--resume", action="store_true")
     args = p.parse_args()
-    out = run_fixture(args.work_dir, args.device, output_root=args.output_root)
+    out = run_fixture(args.work_dir, args.device, output_root=args.output_root,
+                      config_version=args.config_version, resume=args.resume)
     print(out.resolve())
     summary = json.loads((out / "summary.json").read_text())
     print(json.dumps({"status": summary["status"], "metrics": summary["metrics"]}))

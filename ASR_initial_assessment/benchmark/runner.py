@@ -12,6 +12,7 @@ import subprocess
 import sys
 import traceback
 import wave
+from multiprocessing.reduction import DupFd
 from pathlib import Path
 
 import numpy as np
@@ -20,7 +21,8 @@ import yaml
 from benchmark.dataset import load_audio, load_manifest, load_pilot_manifest
 from benchmark.gpu_monitor import GPUMonitor
 from benchmark.normalization import normalize
-from benchmark.result_io import append_record, fingerprint, model_summary, records, write_json
+from benchmark.result_io import (append_record, experiment_directory, fingerprint, model_summary,
+                                 records, result_directory, write_json)
 from benchmark.scoring import score
 from benchmark.timing import timed_transcribe
 from config.metrics import summarize_run
@@ -58,7 +60,7 @@ def environment(device):
     import torch
     dependencies = {}
     for pkg in ("torch", "torchaudio", "transformers", "funasr", "openai-whisper", "jiwer",
-                "rapidfuzz", "opencc-python-reimplemented", "numpy", "pyyaml", "psutil", "nvidia-ml-py"):
+                "rapidfuzz", "opencc-python-reimplemented", "numpy", "pyyaml", "psutil", "nvidia-ml-py", "qwen-asr", "accelerate"):
         try:
             dependencies[pkg] = packages.version(pkg)
         except packages.PackageNotFoundError:
@@ -168,7 +170,25 @@ def run_worker(directory, rows, data_root, warmup, identity, config, env):
                peak_gpu_memory=monitor.peak_mib, memory_measurement=monitor.measurement))
 
 
-def launch_worker(*args):
+class _WorkerLock:
+    """Transfer the locked directory fd with the worker's spawn-time file descriptors."""
+    def __init__(self, fd):
+        self.fd = fd
+
+    def __reduce__(self):
+        handle = DupFd(self.fd)
+        return handle.detach, ()
+
+
+def launch_worker(fd, *args):
+    # Keep the directory lock alive if the parent exits while this worker writes.
+    try:
+        _logged_worker(*args)
+    finally:
+        os.close(fd)
+
+
+def _logged_worker(*args):
     directory = args[0]
     with (directory / "worker.log").open("x", encoding="utf8") as log:
         try:
@@ -222,7 +242,8 @@ def finish_run(directory, rows, identity, cfg, manifest_hash, exitcode):
 
 
 def run_experiment(model_id, registry, warmup_paths, output_root, *, manifest=FROZEN, data_root=DATA,
-                   metrics_config=PROJECT / "config/metrics_config.yaml", synthetic=False, pilot=False):
+                   metrics_config=PROJECT / "config/metrics_config.yaml", synthetic=False, pilot=False,
+                   config_version=None, resume=False):
     import re
     if not re.fullmatch(r"[a-zA-Z0-9_-]+", model_id):
         raise ValueError("invalid model_id")
@@ -256,19 +277,76 @@ def run_experiment(model_id, registry, warmup_paths, output_root, *, manifest=FR
     sources = sorted((PROJECT / "benchmark").rglob("*.py")) + [PROJECT / "config/metrics.py"]
     code_hash = fingerprint({p.relative_to(PROJECT).as_posix(): file_hash(p) for p in sources})
     experiment = fingerprint([manifest_hash, config_hash, env_hash, code_hash])
-    directory = output_root / experiment / model_id
-    directory.mkdir(parents=True, exist_ok=False)
-    # Each attempt owns a fresh directory. An interrupted attempt cannot overwrite prior evidence.
-    write_json(directory / "environment.json", env)
-    (directory / "resolved_config.yaml").write_text(yaml.safe_dump(config, allow_unicode=True), encoding="utf8")
-    runs = []
+    stage = "framework" if synthetic else "pilot" if pilot else "benchmark"
+    precision = model.get("requested_precision")
+    version = config_version if config_version is not None else (precision + "_v1" if precision else "v1")
+    directory = result_directory(output_root, model_id, stage, version, manifest.stem)
     base = dict(experiment_id=experiment, model_id=model_id)
+    with experiment_directory(directory, experiment, resume) as lock:
+        for name, expected in (("environment.json", env), ("resolved_config.yaml", config)):
+            path = directory / name
+            if path.exists():
+                if fingerprint(yaml.safe_load(path.read_text(encoding="utf8"))) != fingerprint(expected):
+                    raise ValueError("stored configuration mismatch: " + str(path))
+            elif any(directory.glob("run_*")) or (directory / "summary.json").exists():
+                raise ValueError("missing experiment metadata: " + str(path))
+            elif name == "environment.json":
+                write_json(path, env)
+            else:
+                path.write_text(yaml.safe_dump(config, allow_unicode=True), encoding="utf8")
+        final = directory / "summary.json"
+        if final.exists():
+            previous = json.loads(final.read_text())
+            if previous["status"] == "complete":
+                for number in range(1, options["repeat_runs"] + 1):
+                    sub = directory / "run_{:02}".format(number)
+                    read_complete_run(sub, base, manifest_hash, rows)
+                return directory
+            archive = directory / "attempts" / "summary_attempt_01.json"
+            archive.parent.mkdir(exist_ok=True)
+            if not archive.exists():
+                # Keep the last published summary readable until a retry has finished.
+                with archive.open("xb") as stream:
+                    stream.write(final.read_bytes())
+        return _run_repeats(directory, lock, base, config, env, rows, data_root, manifest,
+                            manifest_hash, config_hash, env_hash, code_hash, synthetic, pilot)
+
+
+def read_complete_run(sub, base, manifest_hash, rows):
+    for name in ("_SUCCESS", "utterance_results.jsonl", "gpu_memory.jsonl", "worker_state.json", "worker.log"):
+        if not (sub / name).is_file():
+            raise ValueError("missing completed run artifact: " + str(sub / name))
+    run = json.loads((sub / "run_summary.json").read_text())
+    identity = dict(base, run_id=sub.name)
+    saved = records(sub / "utterance_results.jsonl")
+    if (run["status"] != "complete" or run["manifest_sha256"] != manifest_hash or
+            any(run[k] != v for k, v in identity.items()) or
+            [r["utterance_id"] for r in saved] != [r["utterance_id"] for r in rows] or
+            any(r["status"] != "ok" or any(r[k] != v for k, v in identity.items()) for r in saved)):
+        raise ValueError("completed run identity or coverage mismatch: " + str(sub))
+    return run
+
+
+def _run_repeats(directory, lock, base, config, env, rows, data_root, manifest,
+                 manifest_hash, config_hash, env_hash, code_hash, synthetic, pilot):
+    options = config["evaluation"]["benchmark"]
+    model, dev = config["model"], config["warmup"]
+    runs = []
     for number in range(1, options["repeat_runs"] + 1):
         identity = dict(base, run_id="run_{:02}".format(number))
         run_dir = directory / identity["run_id"]
+        if (run_dir / "_SUCCESS").exists():
+            runs.append(read_complete_run(run_dir, base, manifest_hash, rows))
+            continue
+        if run_dir.exists():
+            archive = directory / "attempts" / (run_dir.name + "_attempt_01")
+            archive.parent.mkdir(exist_ok=True)
+            if archive.exists():
+                raise FileExistsError("retry already used: " + str(archive))
+            run_dir.rename(archive)
         run_dir.mkdir()
         worker = multiprocessing.get_context("spawn").Process(target=launch_worker, args=(
-            run_dir, rows, data_root, dev, identity, config, env))
+            _WorkerLock(lock), run_dir, rows, data_root, dev, identity, config, env))
         worker.start()
         worker.join()
         runs.append(finish_run(run_dir, rows, identity, options, manifest_hash, worker.exitcode))
@@ -297,12 +375,14 @@ def main():
     parser.add_argument("--model-registry", type=Path, default=PROJECT / "config/model_registry.yaml")
     parser.add_argument("--warmup", nargs=5, type=Path, required=True, metavar="DEV_WAV")
     parser.add_argument("--output-root", type=Path, default=PROJECT / "results")
+    parser.add_argument("--config-version", help="directory label (default: requested precision + _v1)")
+    parser.add_argument("--resume", action="store_true", help="reuse matching runs and resume interrupted work")
     parser.add_argument("--pilot-manifest", type=Path, help="independent engineering fixtures; WAV paths relative to manifest directory")
     args = parser.parse_args()
     directory = run_experiment(args.model_id, args.model_registry, args.warmup, args.output_root,
                                manifest=args.pilot_manifest or FROZEN,
                                data_root=args.pilot_manifest.parent if args.pilot_manifest else DATA,
-                               pilot=args.pilot_manifest is not None)
+                               pilot=args.pilot_manifest is not None, config_version=args.config_version, resume=args.resume)
     print(directory)
     if json.loads((directory / "summary.json").read_text())["status"] != "complete":
         sys.exit(2)

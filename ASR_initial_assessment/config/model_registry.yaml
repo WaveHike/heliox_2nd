@@ -13,8 +13,42 @@ defaults:
   comparability_verified: false
 models:
   whisper_large_v3:
-    model_name: Whisper-large-v3
+    adapter: benchmark.adapters.whisper:WhisperAdapter
+    backend: openai-whisper
+    backend_version: '20250625'
+    batch_size: 1
     checkpoint_id: openai/whisper-large-v3
+    checkpoint_sha256: e5b1a55b89c1367dacf97e3e19bfd829a01529dbfdeefa8caeb59b3f1b81dadb
+    comparability_verified: true
+    config_version: fp16_v1
+    decoding:
+      beam_size: null
+      compression_ratio_threshold: 2.4
+      condition_on_previous_text: true
+      initial_prompt: null
+      logprob_threshold: -1.0
+      no_speech_threshold: 0.6
+      temperature: 0.0
+    device: cuda:0
+    enabled: true
+    external_lm_enabled: false
+    hotword_enabled: false
+    language: zh
+    local_model_path: /media/xlt/203A28373A280C7A/heliox_2nd/ASR_initial_assessment/model_assets/Whisper-large-v3/large-v3.pt
+    model_license: MIT
+    model_name: Whisper-large-v3
+    python_executable: /home/xlt/anaconda3/envs/SEWATER/bin/python
+    quantization: null
+    requested_precision: fp16
+    revision: e5b1a55b89c1367dacf97e3e19bfd829a01529dbfdeefa8caeb59b3f1b81dadb
+    task: transcribe
+    vad_enabled: false
+    weight_source: https://openaipublic.azureedge.net/main/whisper/models/e5b1a55b89c1367dacf97e3e19bfd829a01529dbfdeefa8caeb59b3f1b81dadb/large-v3.pt
+    parameter_count: 1541570560
+    weight_bytes: 3087371615
+    parameter_dtype: float32
+    torch_version: 2.4.1
+    torch_cuda_build: '11.8'
   sensevoice_small:
     model_name: SenseVoiceSmall
     checkpoint_id: iic/SenseVoiceSmall
@@ -47,10 +81,92 @@ models:
     comparability_verified: true
   paraformer_zh:
     model_name: Paraformer-zh
-    checkpoint_id: funasr/paraformer-zh
+    checkpoint_id: iic/speech_paraformer-large_asr_nat-zh-cn-16k-common-vocab8404-pytorch
+    enabled: true
+    adapter: benchmark.adapters.paraformer:ParaformerAdapter
+    local_model_path: /media/xlt/203A28373A280C7A/heliox_2nd/ASR_initial_assessment/model_assets/Paraformer-large/6059253cbfda9ea43d6c6f198d38854f09adb298
+    revision: 6059253cbfda9ea43d6c6f198d38854f09adb298
+    backend: funasr
+    funasr_version: 1.3.1
+    weight_source: https://modelscope.cn/models/iic/speech_paraformer-large_asr_nat-zh-cn-16k-common-vocab8404-pytorch
+    model_license: Apache-2.0 (pinned model card)
+    asset_sha256:
+      am.mvn: 29b3c740a2c0cfc6b308126d31d7f265fa2be74f3bb095cd2f143ea970896ae5
+      config.yaml: bfd424b9f61846aac63591e96fe24d66b35f4643bddcb4b9bb759db8f987ab79
+      configuration.json: b7d2917954fc547e43ad61486a5248596738cf5909907eade11e71c56f446f34
+      model.pt: 5bba782a5e9196166233b9ab12ba04cadff9ef9212b4ff6153ed9290ff679025
+      seg_dict: 59a2ef803a3f1648ad03a2e1480db1c1ee0c0d7dc4ef4dbd16cea33944329022
+      tokens.json: 2b20c2b12572d682afff84ce1c8d560f67b8b32a4c1f21567411d141ed352127
+    batch_size: 1
+    python_executable: /home/xlt/anaconda3/envs/SEWATER/bin/python
+    torch_version: 2.4.1
+    torch_cuda_build: '11.8'
+    language: zh
+    device: cuda:0
+    requested_precision: fp32
+    vad_enabled: false
+    punc_enabled: false
+    hotword_enabled: false
+    external_lm_enabled: false
+    use_itn: false
+    decoding:
+      decoding_ctc_weight: 0.0
+      lm_weight: 0.0
+      pred_timestamp: false
+    config_version: fp32_v1
+    comparability_verified: true
+    parameter_count: 220084533
+    weight_bytes: 880502012
+    parameter_dtype: torch.float32
+    feature_dtype: float32
+    encoder_dtype: torch.float32
+    decoder_logits_dtype: torch.float32
   qwen3_asr_0_6b:
-    model_name: Qwen3-ASR-0.6B
+    adapter: benchmark.adapters.qwen3_asr:Qwen3ASRAdapter
+    asset_sha256:
+      .gitattributes: 11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361
+      README.md: 5058416891bc47a2051557765997e8c42f8eb78a0e33c3e775bd17d4b0ba4d50
+      chat_template.json: 75a8cfca24f00de72d796fbfed6858fc9614ef3dabd8696684cc3bc03a9c58ff
+      config.json: 76d3ae4601ce939830b2517f4a6cadb86cc51316c3900af6b020b051c21a478c
+      generation_config.json: 1da527824d81e07118facff437e03f2e24a23311e3bdeb2368973fe77e5f275c
+      merges.txt: 8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5
+      model.safetensors: 79d6cbd4c98c7bbffe9db2edac07f56cd6637d0d5944b27f6c2b8353840323ea
+      preprocessor_config.json: 45e120a4eda2c20c5d7f2ea9354e63536bf35e27aa573fb7cdf78017b378770d
+      tokenizer_config.json: 4942d005604266809309cabc9f4e9cb89ce855d59b14681fdc0e1cc62ea26c4c
+      vocab.json: ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910
+    backend: qwen-asr-transformers
+    batch_size: 1
     checkpoint_id: Qwen/Qwen3-ASR-0.6B
+    comparability_verified: true
+    conda_environment: Qwen3ASR
+    config_version: bf16_v1
+    decoding:
+      do_sample: false
+      max_inference_batch_size: 1
+      max_new_tokens: 1024
+      num_beams: 1
+    device: cuda:0
+    enabled: true
+    external_lm_enabled: false
+    hotword_enabled: false
+    language: zh
+    local_model_path: /media/xlt/203A28373A280C7A/heliox_2nd/ASR_initial_assessment/model_assets/Qwen3-ASR-0.6B/5eb144179a02acc5e5ba31e748d22b0cf3e303b0
+    model_license: Apache-2.0
+    model_name: Qwen3-ASR-0.6B
+    python_executable: /home/xlt/anaconda3/envs/Qwen3ASR/bin/python
+    quantization: null
+    requested_precision: bf16
+    revision: 5eb144179a02acc5e5ba31e748d22b0cf3e303b0
+    task: transcribe
+    vad_enabled: false
+    weight_bytes: 1876091704
+    weight_source: https://huggingface.co/Qwen/Qwen3-ASR-0.6B
+    parameter_count: 782426112
+    parameter_dtype: torch.bfloat16
+    torch_version: 2.11.0+cu128
+    torch_cuda_build: '12.8'
+    backend_version: 0.0.6
+    attention_implementation: sdpa
   qwen3_asr_1_7b:
     model_name: Qwen3-ASR-1.7B
     checkpoint_id: Qwen/Qwen3-ASR-1.7B

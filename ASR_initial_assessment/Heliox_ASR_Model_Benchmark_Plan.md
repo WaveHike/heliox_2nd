@@ -50,7 +50,7 @@ BENCHMARK_METRICS = [
 |---:|---|---|---|---|---|
 | 1 | `whisper_large_v3` | Whisper-large-v3 | `openai/whisper-large-v3` | 既有研究对照、生成式基线 | [Whisper](https://github.com/openai/whisper) |
 | 2 | `sensevoice_small` | SenseVoiceSmall | `FunAudioLLM/SenseVoiceSmall` | 轻量非自回归对照 | [SenseVoice](https://github.com/QwenAudio/SenseVoice) |
-| 3 | `paraformer_zh` | Paraformer-zh | `funasr/paraformer-zh` | 中文非自回归对照 | [FunASR](https://github.com/modelscope/FunASR) |
+| 3 | `paraformer_zh` | Paraformer-zh | `iic/speech_paraformer-large_asr_nat-zh-cn-16k-common-vocab8404-pytorch` | 中文非自回归对照 | [FunASR](https://github.com/modelscope/FunASR) |
 | 4 | `qwen3_asr_0_6b` | Qwen3-ASR-0.6B | `Qwen/Qwen3-ASR-0.6B` | 新一代较小规模模型 | [Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR) |
 | 5 | `qwen3_asr_1_7b` | Qwen3-ASR-1.7B | `Qwen/Qwen3-ASR-1.7B` | 同系列规模与微调潜力对照 | [Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR) |
 | 6 | `fun_asr_nano_2512` | Fun-ASR-Nano-2512 | `FunAudioLLM/Fun-ASR-Nano-2512` | 中文与复杂语音场景候选 | [Fun-ASR](https://github.com/QwenAudio/Fun-ASR) |
@@ -408,69 +408,26 @@ benchmark:
 
 说明：`statistics` 的字符/样本/时长等统计来自 `run_01`，`total_inference_time` 也是该 run 的成功耗时之和（失败时 null），不是三次耗时总和；模型级 RTF 与 Mean Latency 由 `repeat_statistics` 复算。`prediction_mismatch_count` 定义为其他完整运行中与 run_01 标准化预测不同的 `(run_id, utterance_id)` 对数。`comparable` 必须由协议、硬件、输入覆盖、实际精度及后端计时口径检查给出，不由成绩决定。硬件不足、未跑、无效指标使用 null 和状态，不写 NaN/Infinity/0 伪造实测值。
 
-### 7.4 汇总 CSV 与分深度 CSV
+### 7.4 多模型汇总
 
-`reports/tables/model_comparison.csv`：每行一个模型及协议，以下为准确列顺序；七项指标连续排列，其他列为审计元数据。
+运行 `python -m scripts.summarize_results --select sensevoice_small=fp32_v1`，输出位于 `results/_model_comparison/heliox1_benchmark_v1/`。脚本仅沿注册模型的正式 benchmark 路径读取结果；若某一模型存在多个版本，为该模型显式给出一次 `--select model_id=config_version`。sources.json 保存实际选入版本、完整实验 ID、路径、协议、精度、后端、设备和排除原因。
 
-```csv
-model_id,model_name,protocol,overall_cer,macro_depth_cer,worst_depth_cer,std_depth_cer,rtf,mean_latency,peak_gpu_memory,precision,backend,device,status,comparable,num_utterances,num_failed_utterances,num_depths,manifest_sha256,experiment_id
-```
-
-`reports/tables/depth_comparison.csv`：长表，一行一个模型×深度，便于 pandas groupby、pivot 与绘图。
-
-```csv
-model_id,model_name,protocol,depth,cer,num_utterances,num_failed_utterances,ref_chars,audio_duration,substitutions,deletions,insertions,manifest_sha256,experiment_id
-```
-
-`reports/tables/run_comparison.csv`：保存每次正式运行结果和状态，便于重复测量复核。
-
-```csv
-model_id,protocol,run_id,overall_cer,macro_depth_cer,worst_depth_cer,std_depth_cer,rtf,mean_latency,peak_gpu_memory,status,num_failed_utterances,experiment_id
-```
-
-CSV 使用 UTF-8，空字段表示 null；不得直接手工编辑表格后作为实验来源。所有 CSV/Markdown/图由 JSONL 与 JSON 自动生成。
+脚本按冻结清单校验三个 run 的顺序、音文与分组，复算归一化、S/D/I、NVML 进程树峰值、单次及重复汇总，与保存结果核对。正式汇总要求相同评测配置和 GPU 环境，后端与精度按各模型实际情况记录。单模型结果、模型原生精度不同的结果只作带配置说明的比较。
 
 ## 8. 论文表格与可视化
 
-### 8.1 论文主表（唯一七指标格式）
+### 8.1 论文主表
 
-文件：`reports/tables/paper_main_table.md`；所有模型使用同一个冻结 manifest、协议、硬件和可比较的推理精度。未测均显示 `—`。只列主测 8 个模型；可在表末增添经过同协议测试的扩展模型。
+`model_comparison.csv` 保留计算精度，`paper_main_table.md` 用以下列显示；待测模型留空或标记 —。
 
-| Model | Overall CER (%) ↓ | Macro-depth CER (%) ↓ | Worst-depth CER (%) ↓ | Std-depth CER (pp) ↓ | RTF ↓ | Mean Latency (s) ↓ | Peak GPU Memory (MiB) ↓ |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Whisper-large-v3 | — | — | — | — | — | — | — |
-| SenseVoiceSmall | — | — | — | — | — | — | — |
-| Paraformer-zh | — | — | — | — | — | — | — |
-| Qwen3-ASR-0.6B | — | — | — | — | — | — | — |
-| Qwen3-ASR-1.7B | — | — | — | — | — | — | — |
-| Fun-ASR-Nano-2512 | — | — | — | — | — | — | — |
-| FireRedASR2-AED | — | — | — | — | — | — | — |
-| GLM-ASR-Nano-2512 | — | — | — | — | — | — | — |
+| Model | Precision | Overall CER (%) ↓ | Macro-depth CER (%) ↓ | Worst-depth CER (%) ↓ | Std-depth CER (pp) ↓ | RTF ↓ | Mean Latency (s) ↓ | Peak GPU Memory (MiB) ↓ |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
 
-显示规则：CER 和 Std-depth 保留 2 位小数；RTF 与 Mean Latency 保留 3 位小数；峰值显存保留 1 位小数或整数（全文统一）。论文如需使用 GiB，只在输出层统一除以 1024，源 JSON 永远保存 MiB；表头同步改为 GiB。比较使用未舍入原始值，必要时对显示精度导致的并列予以说明。全部七项均为越低越好，只有 `complete` 且 `comparable=true` 的记录参与最佳值加粗；并列按事先固定容差处理。不完整模型可在单独状态表报告，不标为优胜者。
+四项 CER 取首次计划运行 run_01，RTF、平均耗时取三个 run 各自统计量的算术平均，显存取三个观测峰值中的最大值。
 
-表注建议：
+### 8.2 分组表
 
-> All models are evaluated on the same frozen heliox selection set with a batch size of one. Overall CER is computed at the corpus level. Macro-depth CER, worst-depth CER, and Std-depth CER are the mean, maximum, and population standard deviation of depth-wise corpus CERs, respectively. RTF and mean latency are averaged over three independent runs, whereas peak GPU memory is the maximum observed process-tree GPU memory across those runs. Lower values are better for all metrics.
-
-该表注只在实际完成三次完整运行、统一协议成立后使用；若修改协议，随结果同步更新。Std-depth CER 是跨深度标准差，不是三次运行之间的标准差；两者严禁混淆。
-
-### 8.2 分深度 CER 表
-
-由 `depth_comparison.csv` 自动 pivot，按实际深度数值升序生成列（下表仅为排版模板；0 m、118 m、300 m 是否属于最终选型集，以实际冻结 manifest 为准）。深度过多时，论文正文展示深度区间图，完整精确深度表放附录或补充材料；核心四指标仍基于同一原始冻结分组。
-
-| Model | Depth 1 CER (%) | Depth 2 CER (%) | … | Depth K CER (%) | Macro-depth CER (%) | Worst-depth CER (%) | Std-depth CER (pp) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Whisper-large-v3 | — | — | — | — | — | — | — |
-| SenseVoiceSmall | — | — | — | — | — | — | — |
-| Paraformer-zh | — | — | — | — | — | — | — |
-| Qwen3-ASR-0.6B | — | — | — | — | — | — | — |
-| Qwen3-ASR-1.7B | — | — | — | — | — | — | — |
-| Fun-ASR-Nano-2512 | — | — | — | — | — | — | — |
-| FireRedASR2-AED | — | — | — | — | — | — | — |
-| GLM-ASR-Nano-2512 | — | — | — | — | — | — | — |
-
-同时自动输出 `dataset_depth_statistics.csv`：`depth,num_utterances,ref_chars,audio_duration,num_sessions,num_speakers`。未知说话人另行统计，不计为一个真实说话人。深度列标题应包含单位 m；主表的 Std-depth CER 不能从已经四舍五入的深度值反算。
+`depth_comparison.csv` 和 `sentence_type_comparison.csv` 按真实深度和长短句分别保存模型、组别、样本数、参考字数、S/D/I、CER、RTF、平均耗时。每组 CER 用 run_01 的累计错误除以累计参考字数；每组 RTF 和平均耗时先在各 run 内按该组分别计算，再取三次平均值。`paper_depth_table.md` 按清单中的实际深度依次展示语料级 CER。Pilot 时长组只用于工程核验。
 
 ### 8.3 重复测量附表
 
@@ -482,17 +439,7 @@ CSV 使用 UTF-8，空字段表示 null；不得直接手工编辑表格后作�
 
 ### 8.4 绘图输出
 
-| 图名（建议保存 PNG + PDF） | 数据源 | 内容与用途 |
-|---|---|---|
-| `overall_cer_bar` | model_comparison.csv | 8 个模型 Overall CER 横向对比 |
-| `depth_robustness_bar` | 同上 | Macro-depth / Worst-depth CER 分组柱；Std-depth CER 单独子图或独立图，防止尺度误读 |
-| `cer_by_depth` | depth_comparison.csv | x=实际深度（m，按真实间隔），y=CER（%），每模型一条曲线；不把缺失工况插值成实测 |
-| `depth_cer_heatmap` | 同上 | 行=模型，列=深度，统一色标，未测值留空 |
-| `cer_vs_rtf` | model_comparison.csv | x=RTF，y=Overall CER，突出 Pareto 点 |
-| `cer_vs_memory` | 同上 | x=Peak GPU Memory（MiB），y=Overall CER |
-| `rtf_latency_comparison` | run_comparison.csv | 两个独立单位的图，展示均值与重复标准差 |
-
-如需置信区间，应按场次或同源录音分组 bootstrap，而非把同一长录音的所有切片视作独立样本；作为辅助分析，不扩展主表七项。可视化脚本不得合成示例成绩作为正式实验结果。
+`figures/` 保存分深度 CER 曲线和长短句 CER 柱图。有至少两个合格模型时，另生成 Overall CER、四项 CER、CER 与 RTF、CER 与峰值显存四张横向对比图。待测模型不参与绘图。
 
 ## 9. 失败处理与实验完整性
 
@@ -562,36 +509,34 @@ ASR_initial_assessment/
 │   ├── check_leakage.py
 │   ├── smoke_test.py
 │   ├── run_benchmark.py
-│   ├── summarize_results.py
-│   └── plot_results.py
+│   └── summarize_results.py       # 同时生成表格和图
 ├── environments/                 # 各环境依赖锁定文件，不存环境本体
 ├── tests/                        # 单元测试与假模型集成测试
-├── results/
-│   └── <experiment_id>/
-│       └── <model_id>/
-│           ├── environment.json
-│           ├── resolved_config.yaml
-│           ├── run_01/
-│           │   ├── utterance_results.jsonl
-│           │   ├── gpu_memory.jsonl
-│           │   ├── run_summary.json
-│           │   ├── worker.log
-│           │   └── _SUCCESS
-│           ├── run_02/           # 同 run_01
-│           ├── run_03/           # 同 run_01
-│           └── summary.json
-└── reports/
-    ├── tables/
-    │   ├── model_comparison.csv
-    │   ├── depth_comparison.csv
-    │   ├── dataset_depth_statistics.csv
-    │   ├── run_comparison.csv
-    │   ├── paper_main_table.md
-    │   └── paper_depth_table.md
-    └── figures/
+└── results/
+    ├── <model_id>/
+    │   ├── smoke/<precision>/                        # smoke.json、显存采样与专项核验
+    │   ├── pilot/<config_version>/                   # 与正式实验相同的 run 结构
+    │   └── benchmark/<benchmark_name>/<config_version>/
+    │       ├── experiment.json                       # 新运行启动时登记完整 experiment_id
+    │       ├── environment.json
+    │       ├── resolved_config.yaml
+    │       ├── run_01/                              # run_02、run_03 同结构
+    │       │   ├── utterance_results.jsonl
+    │       │   ├── gpu_memory.jsonl
+    │       │   ├── run_summary.json
+    │       │   ├── worker_state.json
+    │       │   ├── worker.log
+    │       │   └── _SUCCESS
+    │       └── summary.json
+    ├── _framework_tests/<test_name>/<config_version>/
+    └── _model_comparison/<benchmark_name>/           # CSV、Markdown、sources.json 和 figures/
 ```
 
-`results/<experiment_id>/<model_id>/` 中 experiment_id 可包含模型 revision，因此不同模型的 experiment_id 可能不同；汇总时按共同 dataset hash + protocol + 硬件与可比较配置筛选，而不是要求各模型 experiment_id 相同。多批实验报告放独立输出目录，避免覆盖旧表。
+`model_id` 取自注册表键，正式实验的 `benchmark_name` 取自冻结清单文件名（去掉 .jsonl）。`--config-version` 设置目录标签，默认采用注册配置的 `<requested_precision>_v1`，未声明精度时为 `v1`。新数据或配置使用新的版本目录。跨模型汇总按共同清单哈希、协议和可比较的硬件与配置筛选。
+
+runner 依次计算清单原始字节 SHA-256、解析后的完整配置哈希（指标、模型、预热路径及时长与校验值）、环境哈希以及源码哈希（benchmark/**/*.py 与 config/metrics.py 的相对路径及各文件哈希）。后三者及上述四项组成的有序列表均用同一 UTF-8 排序键 JSON 编码再取 SHA-256。目录标签独立于此身份。实际源代码变更也会导致新身份，包括本次目录调整。归档 fp32_v1 的原始身份保存在 summary.json；后续正式运行使用新版本标签，例如 fp32_v2。
+
+同一目录的写入互斥，已有结果先核对完整实验 ID。显式指定 `--resume` 后，runner 复用校验通过的完整 run；完整实验直接返回。中断 run 的原始目录保存在 `attempts/run_XX_attempt_01/`，由独立 worker 从头执行一次。旧版 Smoke 文件没有实验 ID，作为只读归档。新 Smoke 记录配置、环境、开发音频与源码派生的身份，每种精度目录只允许首次写入。历史迁移的路径映射与文件校验见项目根目录的 `results_layout_migration.json`。
 
 ### 10.1 统一 ASR 接口
 
@@ -613,27 +558,11 @@ class ASRAdapter(Protocol):
 - `synchronize()`：等待实际模型所在 GPU/后端的工作完成；异步后端必须验证等待完成的边界。无法验证则不声称同口径延迟。
 - 每个 worker 只加载一个模型，避免显存残留和依赖互相污染；Python/Conda 环境可以按兼容后端共享，但必须各自锁定依赖。主控进程不 import 全部模型包。
 
-### 10.2 模型配置示意
+### 10.2 模型配置
 
-`config/model_registry.yaml` 的单模型示例（路径、commit、实际精度待部署确认）：
+`config/model_registry.yaml` 为运行时配置。Whisper-large-v3 使用 OpenAI 官方原始 .pt 权重，按官方 SHA-256 验证后离线加载；每个独立 worker 加载一次。使用 SEWATER 的 openai-whisper 20250625 原生 transcribe，单声道 16 kHz，language=zh，task=transcribe，batch=1，CUDA FP16 计算，参数以原生 FP32 驻留。
 
-```yaml
-models:
-  whisper_large_v3:
-    model_name: Whisper-large-v3
-    checkpoint_id: openai/whisper-large-v3
-    revision: null
-    local_model_path: null
-    adapter: benchmark.adapters.whisper:WhisperAdapter
-    python_executable: null
-    backend: null
-    requested_precision: fp16
-    device: cuda:0
-    language: zh
-    task: transcribe
-    decoding: {}
-    enabled: true
-```
+固定 temperature=0、beam_size=null，由接口执行贪心解码，单一温度关闭 fallback，便于重复运行。condition_on_previous_text=true 仅在单条内部原生窗口间生效，每条重新调用 transcribe。no_speech_threshold=0.6、compression_ratio_threshold=2.4、logprob_threshold=-1.0、initial_prompt=null，保留原生 30 秒滑窗与时间戳处理。固定温度时质量阈值不会触发额外温度尝试。整条音频进入一次同步计时，无外部 VAD、热词、附加语言模型或领域微调权重。
 
 所有主测模型均必须注册。`revision`、环境可执行文件、权重路径与明确解码参数在正式运行前填充并校验；不使用猜测值。下载和安装应依照 §2 中对应官方仓库说明，按实际 GPU/driver 兼容性确定 torch/CUDA/依赖版本，不强行用一个环境安装全部模型。正式运行应使用本地已验证权重，禁止默认联网自动下载大型权重；涉及 `trust_remote_code` 先审阅并固定 revision。
 
@@ -733,15 +662,14 @@ python scripts/check_leakage.py --manifest manifests/heliox1_benchmark_v1.jsonl
 python -m pytest tests/ -q
 
 # P4：仅在用户允许且权重已存在后运行
-python scripts/smoke_test.py --model-id whisper_large_v3 --max-samples 10
+python -m scripts.smoke_sensevoice --model-id whisper_large_v3 --precision fp16
 
 # P6：仅在用户批准正式评测后运行
-python -m benchmark.runner --model-id sensevoice_small \
+python -m benchmark.runner --model-id sensevoice_small --config-version fp32_v2 \
   --warmup development/sensevoice/warmup/{01,02,03,04,05}.wav
 
 # 所有模型完成后汇总
-python scripts/summarize_results.py --results results --output reports/tables
-python scripts/plot_results.py --tables reports/tables --output reports/figures
+python -m scripts.summarize_results --results results --select sensevoice_small=fp32_v1
 ```
 
 禁止 `--resume` 使用不同 manifest 或不同配置的历史结果。`build_manifest.py` 只创建新清单，不能自动宣称未经审核的转录已人工确认。

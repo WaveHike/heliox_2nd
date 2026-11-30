@@ -1,9 +1,22 @@
 """Strict UTF-8 result files and repeat aggregation (Plan §7)."""
+import fcntl
 import hashlib
 import json
 import os
+import re
+from contextlib import contextmanager
 from pathlib import Path
-from statistics import mean, pstdev
+from statistics import mean
+from fractions import Fraction
+from math import sqrt
+
+
+def pstdev(values):
+    """Preserve Python 3.8 population-std rounding across worker environments."""
+    center = mean(values)
+    total = sum((Fraction((x-center)**2) for x in values), Fraction())
+    residual = sum((Fraction(x-center) for x in values), Fraction())
+    return sqrt(float((total-residual**2/len(values))/len(values)))
 from tempfile import NamedTemporaryFile
 
 
@@ -13,6 +26,48 @@ def json_bytes(value):
 
 def fingerprint(value):
     return hashlib.sha256(json_bytes(value)).hexdigest()
+
+
+def result_directory(root, model_id, stage, version, benchmark_name=None):
+    """Resolve a result path without creating directories."""
+    parts = [model_id, version] + ([benchmark_name] if stage == "benchmark" else [])
+    if any(not isinstance(p, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", p)
+           for p in parts):
+        raise ValueError("invalid result path component")
+    if stage == "framework":
+        return root / "_framework_tests" / model_id / version
+    if stage == "benchmark":
+        return root / model_id / stage / benchmark_name / version
+    if stage in ("smoke", "pilot"):
+        return root / model_id / stage / version
+    raise ValueError("unknown result stage")
+
+
+@contextmanager
+def experiment_directory(directory, experiment_id, resume=False):
+    """Serialize owners, including a worker still alive after its coordinator exits."""
+    try:
+        directory.mkdir(parents=True)
+        created = True
+    except FileExistsError:
+        created = False
+    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        marker = directory / "experiment.json"
+        if created:
+            write_json(marker, {"experiment_id": experiment_id})
+        else:
+            identities = [json.loads(p.read_text()).get("experiment_id")
+                          for p in (marker, directory / "summary.json", directory / "smoke.json")
+                          if p.is_file()]
+            if not identities or any(value != experiment_id for value in identities):
+                raise ValueError("experiment_id differs or is unavailable at {}. Use a new version.".format(directory))
+            if not resume:
+                raise FileExistsError("experiment already exists: {}".format(directory))
+        yield fd
+    finally:
+        os.close(fd)
 
 
 def write_json(path, value):
