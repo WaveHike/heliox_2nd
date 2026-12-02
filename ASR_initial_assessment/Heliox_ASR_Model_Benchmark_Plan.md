@@ -3,7 +3,7 @@
 > 文件名：`Heliox_ASR_Model_Benchmark_Plan.md`  
 > 版本：v2.0（工程实施版） | 2026-11-27  
 > 项目：`heliox_2nd/ASR_initial_assessment`  
-> 当前状态：第一批清单已冻结，基础框架已通过合成音频和 A40 测量验证。SenseVoiceSmall 已通过 4 条开发音频 Smoke 和 12 条开发音频三次 Pilot，正式清单尚未用于该模型推理。其余七个适配器待接入。
+> 当前状态：方案设计，尚未执行模型下载、推理或训练。  
 > 本文件是后续 Codex 开发的统一实施规范；七项核心指标、统计口径和输出字段以本版为准。原 v1.0 的模型调研与参考文献仍可单独保留，不在本版重复大篇幅调研。
 
 ## 1. 项目目标与范围
@@ -50,7 +50,7 @@ BENCHMARK_METRICS = [
 |---:|---|---|---|---|---|
 | 1 | `whisper_large_v3` | Whisper-large-v3 | `openai/whisper-large-v3` | 既有研究对照、生成式基线 | [Whisper](https://github.com/openai/whisper) |
 | 2 | `sensevoice_small` | SenseVoiceSmall | `FunAudioLLM/SenseVoiceSmall` | 轻量非自回归对照 | [SenseVoice](https://github.com/QwenAudio/SenseVoice) |
-| 3 | `paraformer_zh` | Paraformer-zh | `iic/speech_paraformer-large_asr_nat-zh-cn-16k-common-vocab8404-pytorch` | 中文非自回归对照 | [FunASR](https://github.com/modelscope/FunASR) |
+| 3 | `paraformer_zh` | Paraformer-zh | `funasr/paraformer-zh` | 中文非自回归对照 | [FunASR](https://github.com/modelscope/FunASR) |
 | 4 | `qwen3_asr_0_6b` | Qwen3-ASR-0.6B | `Qwen/Qwen3-ASR-0.6B` | 新一代较小规模模型 | [Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR) |
 | 5 | `qwen3_asr_1_7b` | Qwen3-ASR-1.7B | `Qwen/Qwen3-ASR-1.7B` | 同系列规模与微调潜力对照 | [Qwen3-ASR](https://github.com/QwenLM/Qwen3-ASR) |
 | 6 | `fun_asr_nano_2512` | Fun-ASR-Nano-2512 | `FunAudioLLM/Fun-ASR-Nano-2512` | 中文与复杂语音场景候选 | [Fun-ASR](https://github.com/QwenAudio/Fun-ASR) |
@@ -65,14 +65,23 @@ BENCHMARK_METRICS = [
 
 ### 3.1 已知信息及核验要求
 
-第一批基准评测使用项目根目录下的 `dataset/processed/heliox_data_processed_b1_16k_mono/`。项目负责人已确认本批音文完成人工审核。构建时读取同目录同 stem 的 WAV/TXT，并对照预处理盘点表 `dataset_analysis/heliox_data_processed_b1_normalization_2026-10-27_183519/output_validation.csv` 核验逐文件身份。深度与说话人取自该盘点表确认的相对路径。
+项目此前 `heliox_vad_alignment_plan.md` 记录二期原始数据：29 个工况、269 个单声道 96 kHz WAV、总录音约 16.05 小时，其中 195 个语音候选、56 个背景/底噪文件、18 个用途未知编号文件；两类编码为 PCM24 与 IEEE float32，27/29 工况有可读 DOCX。这些是历史文件级盘点，不是当前磁盘重新扫描结果，更不是 16.05 小时已标注有效语音。
+
+近期项目中出现的候选派生音频路径（以用户曾提供的代码为线索，不保证实际存在或对齐完成）：
+
+```text
+/media/xlt/203A28373A280C7A/heliox_2nd/dataset/processed/heliox_dataset2_processed1/
+└── depth_*m/rec_new/
+```
+
+如果本地已有对应转录文件或 manifest，优先检查并复用。不得假定音频文件名与脚本行一一对应，禁止仅按目录名或文件排序强行配对。必须查明音频实际采样率、时长、说话人、深度、来源录音、标注状态与同源重复情况。路径解析如 `depth_118m` 仅为候选深度元数据，最终以采集/标注记录核对。未知深度不得编造。
 
 ### 3.2 主评测集准入条件
 
 - 音频为已经切分的有效目标语音；参考文本是实际听到的内容 `spoken_text`，不是未经复核的朗读脚本 `script_text`。
 - 参考文本非空（标准化后仍非空），人工确认对齐；噪声、纯静音、听不清和未复核片段单独登记，不混入主 CER。
 - 所有模型使用同一共享的单声道 16 kHz 输入派生版本；原始 96 kHz 数据保留，抗混叠重采样一次，记录工具版本与 hash。若具体模型需要另一输入表示，适配器进行必要的确定性格式转换并记录，不允许额外声学增强。
-- 第一批完整保留两条超过 25 秒的片段，以 `over_25s=true` 标记。在模型接入验证中检查最长输入能否完整转录。
+- 建议主评测片段上限 25 秒，实际阈值取主测模型共同支持范围，由 smoke test 确认并在冻结前确定。超长片段通过人工可信边界重新切分或单独评估，禁止各模型随意裁剪不同内容。
 - 同一音频 SHA-256、同源录音不同设备副本、相互重叠区间等不得重复计入主榜。按深度数值（米）分组，同一深度的多场次可合并，保留气体比例等元数据。
 - 每个深度报告样本数、参考字符数、语音时长；不设未经论证的硬性最小样本阈值。样本不足时标注不稳定，优先补标；不得根据模型分数删深度。深度与氧气比例、日期等可能耦合，分深度结果描述联合工况，不推断单独因果效应。
 
@@ -84,13 +93,13 @@ BENCHMARK_METRICS = [
 
 ### 3.4 统一输入 manifest
 
-文件：`manifests/heliox1_benchmark_v1.jsonl`。将数据根目录与记录的 `audio_path` 拼接即可定位 WAV。同路径换成 `.txt` 即为参考文本。按 POSIX 相对路径以 Unicode 码点升序写入 UTF-8 JSONL，行尾 LF。`utterance_id` 为去掉扩展名的完整相对路径。
+文件：`manifests/selection_v1.jsonl`。每行一条 JSON 对象，以下为结构示意（null 为待真实填充的字段，不是可直接运行的样本）：
 
-每行包含 `utterance_id`、`audio_path`、`reference`、`depth`（整数米）、`speaker_id`、`sentence_type`（long/short）、`sample_rate`、`audio_duration`（秒）、`over_25s`、`review_status`（human_reviewed）、`audio_sha256`、`text_sha256`、`split`（selection）。两个哈希均覆盖完整文件字节。参考文本用 UTF-8-sig 解码，去掉末尾换行。结果记录中的 `text_type` 取自清单的 `sentence_type`。
+```json
+{"utterance_id":null,"audio_path":null,"audio_sha256":null,"source_id":null,"session_id":null,"speaker_id":null,"depth":null,"oxygen_pct":null,"helium_pct":null,"text_type":null,"sample_rate":16000,"audio_duration":null,"reference":null,"script_text":null,"raw_start_sec":null,"raw_end_sec":null,"alignment_status":null,"review_status":null,"split":"selection"}
+```
 
-`source_clip_path` 是相对于项目根目录的原始切片路径，`source_clip_sha256` 取自预处理盘点表。采集母带 `source_id`、场次 `session_id`、`oxygen_pct` 和 `helium_pct` 无逐条确证时填 null。
-
-从评估目录执行 `/home/xlt/anaconda3/envs/SEWATER/bin/python scripts/build_manifest.py`。全部完整性及盘点验收检查通过后生成 JSONL、统计 JSON 和最后写入的 SHA-256 校验文件。重复执行验证既有文件字节。数据变更需使用新版本。可在 `manifests/` 中执行 `sha256sum -c heliox1_benchmark_v1.sha256` 核验 JSONL；完整核验请重跑构建器。
+必填：`utterance_id`（稳定且唯一）、`audio_path`、`audio_sha256`、`source_id`、`session_id`、`depth`（有限非负数，单位 m）、`sample_rate`、`audio_duration`（正数，s）、`reference`、`review_status`、`split`；其余允许 null（不猜测未知元数据），但来源时间戳若可获取应保留。`reference` 必须是人工复核转录。相对路径以配置的数据根目录解析，不随工作目录改变。音频时长以实际读取后的样本数 / 采样率为准。
 
 ## 4. 七项指标：唯一统计口径
 
@@ -259,7 +268,7 @@ benchmark:
 | 字段 | 类型/约束 | 说明 |
 |---|---|---|
 | `experiment_id`, `model_id`, `run_id`, `utterance_id` | string，非空 | 稳定标识；resume 以联合主键判断 |
-| `audio_path`, `audio_sha256`, `source_id`, `session_id` | 路径及哈希为 string，来源与场次可为 null | 与冻结 manifest 一致 |
+| `audio_path`, `audio_sha256`, `source_id`, `session_id` | string | 与冻结 manifest 一致 |
 | `depth` | number，m | 规范数值，禁止同一深度混用 `100m` 与 `100` |
 | `speaker_id`, `text_type` | string 或 null | 辅助分析元数据，不编造 |
 | `reference`, `hypothesis` | string；异常时 hypothesis=null | 真实参考文本与原始模型转录 |
@@ -408,26 +417,69 @@ benchmark:
 
 说明：`statistics` 的字符/样本/时长等统计来自 `run_01`，`total_inference_time` 也是该 run 的成功耗时之和（失败时 null），不是三次耗时总和；模型级 RTF 与 Mean Latency 由 `repeat_statistics` 复算。`prediction_mismatch_count` 定义为其他完整运行中与 run_01 标准化预测不同的 `(run_id, utterance_id)` 对数。`comparable` 必须由协议、硬件、输入覆盖、实际精度及后端计时口径检查给出，不由成绩决定。硬件不足、未跑、无效指标使用 null 和状态，不写 NaN/Infinity/0 伪造实测值。
 
-### 7.4 多模型汇总
+### 7.4 汇总 CSV 与分深度 CSV
 
-运行 `python -m scripts.summarize_results --select sensevoice_small=fp32_v1`，输出位于 `results/_model_comparison/heliox1_benchmark_v1/`。脚本仅沿注册模型的正式 benchmark 路径读取结果；若某一模型存在多个版本，为该模型显式给出一次 `--select model_id=config_version`。sources.json 保存实际选入版本、完整实验 ID、路径、协议、精度、后端、设备和排除原因。
+`reports/tables/model_comparison.csv`：每行一个模型及协议，以下为准确列顺序；七项指标连续排列，其他列为审计元数据。
 
-脚本按冻结清单校验三个 run 的顺序、音文与分组，复算归一化、S/D/I、NVML 进程树峰值、单次及重复汇总，与保存结果核对。正式汇总要求相同评测配置和 GPU 环境，后端与精度按各模型实际情况记录。单模型结果、模型原生精度不同的结果只作带配置说明的比较。
+```csv
+model_id,model_name,protocol,overall_cer,macro_depth_cer,worst_depth_cer,std_depth_cer,rtf,mean_latency,peak_gpu_memory,precision,backend,device,status,comparable,num_utterances,num_failed_utterances,num_depths,manifest_sha256,experiment_id
+```
+
+`reports/tables/depth_comparison.csv`：长表，一行一个模型×深度，便于 pandas groupby、pivot 与绘图。
+
+```csv
+model_id,model_name,protocol,depth,cer,num_utterances,num_failed_utterances,ref_chars,audio_duration,substitutions,deletions,insertions,manifest_sha256,experiment_id
+```
+
+`reports/tables/run_comparison.csv`：保存每次正式运行结果和状态，便于重复测量复核。
+
+```csv
+model_id,protocol,run_id,overall_cer,macro_depth_cer,worst_depth_cer,std_depth_cer,rtf,mean_latency,peak_gpu_memory,status,num_failed_utterances,experiment_id
+```
+
+CSV 使用 UTF-8，空字段表示 null；不得直接手工编辑表格后作为实验来源。所有 CSV/Markdown/图由 JSONL 与 JSON 自动生成。
 
 ## 8. 论文表格与可视化
 
-### 8.1 论文主表
+### 8.1 论文主表（唯一七指标格式）
 
-`model_comparison.csv` 保留计算精度，`paper_main_table.md` 用以下列显示；待测模型留空或标记 —。
+文件：`reports/tables/paper_main_table.md`；所有模型使用同一个冻结 manifest、协议、硬件和可比较的推理精度。未测均显示 `—`。只列主测 8 个模型；可在表末增添经过同协议测试的扩展模型。
 
-| Model | Precision | Overall CER (%) ↓ | Macro-depth CER (%) ↓ | Worst-depth CER (%) ↓ | Std-depth CER (pp) ↓ | RTF ↓ | Mean Latency (s) ↓ | Peak GPU Memory (MiB) ↓ |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Model | Overall CER (%) ↓ | Macro-depth CER (%) ↓ | Worst-depth CER (%) ↓ | Std-depth CER (pp) ↓ | RTF ↓ | Mean Latency (s) ↓ | Peak GPU Memory (MiB) ↓ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Whisper-large-v3 | — | — | — | — | — | — | — |
+| SenseVoiceSmall | — | — | — | — | — | — | — |
+| Paraformer-zh | — | — | — | — | — | — | — |
+| Qwen3-ASR-0.6B | — | — | — | — | — | — | — |
+| Qwen3-ASR-1.7B | — | — | — | — | — | — | — |
+| Fun-ASR-Nano-2512 | — | — | — | — | — | — | — |
+| FireRedASR2-AED | — | — | — | — | — | — | — |
+| GLM-ASR-Nano-2512 | — | — | — | — | — | — | — |
 
-四项 CER 取首次计划运行 run_01，RTF、平均耗时取三个 run 各自统计量的算术平均，显存取三个观测峰值中的最大值。
+显示规则：CER 和 Std-depth 保留 2 位小数；RTF 与 Mean Latency 保留 3 位小数；峰值显存保留 1 位小数或整数（全文统一）。论文如需使用 GiB，只在输出层统一除以 1024，源 JSON 永远保存 MiB；表头同步改为 GiB。比较使用未舍入原始值，必要时对显示精度导致的并列予以说明。全部七项均为越低越好，只有 `complete` 且 `comparable=true` 的记录参与最佳值加粗；并列按事先固定容差处理。不完整模型可在单独状态表报告，不标为优胜者。
 
-### 8.2 分组表
+表注建议：
 
-`depth_comparison.csv` 和 `sentence_type_comparison.csv` 按真实深度和长短句分别保存模型、组别、样本数、参考字数、S/D/I、CER、RTF、平均耗时。每组 CER 用 run_01 的累计错误除以累计参考字数；每组 RTF 和平均耗时先在各 run 内按该组分别计算，再取三次平均值。`paper_depth_table.md` 按清单中的实际深度依次展示语料级 CER。Pilot 时长组只用于工程核验。
+> All models are evaluated on the same frozen heliox selection set with a batch size of one. Overall CER is computed at the corpus level. Macro-depth CER, worst-depth CER, and Std-depth CER are the mean, maximum, and population standard deviation of depth-wise corpus CERs, respectively. RTF and mean latency are averaged over three independent runs, whereas peak GPU memory is the maximum observed process-tree GPU memory across those runs. Lower values are better for all metrics.
+
+该表注只在实际完成三次完整运行、统一协议成立后使用；若修改协议，随结果同步更新。Std-depth CER 是跨深度标准差，不是三次运行之间的标准差；两者严禁混淆。
+
+### 8.2 分深度 CER 表
+
+由 `depth_comparison.csv` 自动 pivot，按实际深度数值升序生成列（下表仅为排版模板；0 m、118 m、300 m 是否属于最终选型集，以实际冻结 manifest 为准）。深度过多时，论文正文展示深度区间图，完整精确深度表放附录或补充材料；核心四指标仍基于同一原始冻结分组。
+
+| Model | Depth 1 CER (%) | Depth 2 CER (%) | … | Depth K CER (%) | Macro-depth CER (%) | Worst-depth CER (%) | Std-depth CER (pp) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Whisper-large-v3 | — | — | — | — | — | — | — |
+| SenseVoiceSmall | — | — | — | — | — | — | — |
+| Paraformer-zh | — | — | — | — | — | — | — |
+| Qwen3-ASR-0.6B | — | — | — | — | — | — | — |
+| Qwen3-ASR-1.7B | — | — | — | — | — | — | — |
+| Fun-ASR-Nano-2512 | — | — | — | — | — | — | — |
+| FireRedASR2-AED | — | — | — | — | — | — | — |
+| GLM-ASR-Nano-2512 | — | — | — | — | — | — | — |
+
+同时自动输出 `dataset_depth_statistics.csv`：`depth,num_utterances,ref_chars,audio_duration,num_sessions,num_speakers`。未知说话人另行统计，不计为一个真实说话人。深度列标题应包含单位 m；主表的 Std-depth CER 不能从已经四舍五入的深度值反算。
 
 ### 8.3 重复测量附表
 
@@ -439,7 +491,17 @@ benchmark:
 
 ### 8.4 绘图输出
 
-`figures/` 保存分深度 CER 曲线和长短句 CER 柱图。有至少两个合格模型时，另生成 Overall CER、四项 CER、CER 与 RTF、CER 与峰值显存四张横向对比图。待测模型不参与绘图。
+| 图名（建议保存 PNG + PDF） | 数据源 | 内容与用途 |
+|---|---|---|
+| `overall_cer_bar` | model_comparison.csv | 8 个模型 Overall CER 横向对比 |
+| `depth_robustness_bar` | 同上 | Macro-depth / Worst-depth CER 分组柱；Std-depth CER 单独子图或独立图，防止尺度误读 |
+| `cer_by_depth` | depth_comparison.csv | x=实际深度（m，按真实间隔），y=CER（%），每模型一条曲线；不把缺失工况插值成实测 |
+| `depth_cer_heatmap` | 同上 | 行=模型，列=深度，统一色标，未测值留空 |
+| `cer_vs_rtf` | model_comparison.csv | x=RTF，y=Overall CER，突出 Pareto 点 |
+| `cer_vs_memory` | 同上 | x=Peak GPU Memory（MiB），y=Overall CER |
+| `rtf_latency_comparison` | run_comparison.csv | 两个独立单位的图，展示均值与重复标准差 |
+
+如需置信区间，应按场次或同源录音分组 bootstrap，而非把同一长录音的所有切片视作独立样本；作为辅助分析，不扩展主表七项。可视化脚本不得合成示例成绩作为正式实验结果。
 
 ## 9. 失败处理与实验完整性
 
@@ -480,9 +542,8 @@ ASR_initial_assessment/
 │   └── dataset_config.yaml       # 新：只读数据根路径、manifest 与派生路径
 ├── manifests/
 │   ├── source_audit.jsonl
-│   ├── heliox1_benchmark_v1.jsonl
-│   ├── heliox1_benchmark_v1.sha256
-│   ├── heliox1_benchmark_v1_statistics.json
+│   ├── selection_v1.jsonl
+│   ├── selection_v1_metadata.json
 │   ├── exclusions.jsonl
 │   └── split_audit.json
 ├── benchmark/
@@ -509,34 +570,36 @@ ASR_initial_assessment/
 │   ├── check_leakage.py
 │   ├── smoke_test.py
 │   ├── run_benchmark.py
-│   └── summarize_results.py       # 同时生成表格和图
+│   ├── summarize_results.py
+│   └── plot_results.py
 ├── environments/                 # 各环境依赖锁定文件，不存环境本体
 ├── tests/                        # 单元测试与假模型集成测试
-└── results/
-    ├── <model_id>/
-    │   ├── smoke/<precision>/                        # smoke.json、显存采样与专项核验
-    │   ├── pilot/<config_version>/                   # 与正式实验相同的 run 结构
-    │   └── benchmark/<benchmark_name>/<config_version>/
-    │       ├── experiment.json                       # 新运行启动时登记完整 experiment_id
-    │       ├── environment.json
-    │       ├── resolved_config.yaml
-    │       ├── run_01/                              # run_02、run_03 同结构
-    │       │   ├── utterance_results.jsonl
-    │       │   ├── gpu_memory.jsonl
-    │       │   ├── run_summary.json
-    │       │   ├── worker_state.json
-    │       │   ├── worker.log
-    │       │   └── _SUCCESS
-    │       └── summary.json
-    ├── _framework_tests/<test_name>/<config_version>/
-    └── _model_comparison/<benchmark_name>/           # CSV、Markdown、sources.json 和 figures/
+├── results/
+│   └── <experiment_id>/
+│       └── <model_id>/
+│           ├── environment.json
+│           ├── resolved_config.yaml
+│           ├── run_01/
+│           │   ├── utterance_results.jsonl
+│           │   ├── gpu_memory.jsonl
+│           │   ├── run_summary.json
+│           │   ├── worker.log
+│           │   └── _**SUCCESS**
+│           ├── run_02/           # 同 run_01
+│           ├── run_03/           # 同 run_01
+│           └── summary.json
+└── reports/
+    ├── tables/
+    │   ├── model_comparison.csv
+    │   ├── depth_comparison.csv
+    │   ├── dataset_depth_statistics.csv
+    │   ├── run_comparison.csv
+    │   ├── paper_main_table.md
+    │   └── paper_depth_table.md
+    └── figures/
 ```
 
-`model_id` 取自注册表键，正式实验的 `benchmark_name` 取自冻结清单文件名（去掉 .jsonl）。`--config-version` 设置目录标签，默认采用注册配置的 `<requested_precision>_v1`，未声明精度时为 `v1`。新数据或配置使用新的版本目录。跨模型汇总按共同清单哈希、协议和可比较的硬件与配置筛选。
-
-runner 依次计算清单原始字节 SHA-256、解析后的完整配置哈希（指标、模型、预热路径及时长与校验值）、环境哈希以及源码哈希（benchmark/**/*.py 与 config/metrics.py 的相对路径及各文件哈希）。后三者及上述四项组成的有序列表均用同一 UTF-8 排序键 JSON 编码再取 SHA-256。目录标签独立于此身份。实际源代码变更也会导致新身份，包括本次目录调整。归档 fp32_v1 的原始身份保存在 summary.json；后续正式运行使用新版本标签，例如 fp32_v2。
-
-同一目录的写入互斥，已有结果先核对完整实验 ID。显式指定 `--resume` 后，runner 复用校验通过的完整 run；完整实验直接返回。中断 run 的原始目录保存在 `attempts/run_XX_attempt_01/`，由独立 worker 从头执行一次。旧版 Smoke 文件没有实验 ID，作为只读归档。新 Smoke 记录配置、环境、开发音频与源码派生的身份，每种精度目录只允许首次写入。历史迁移的路径映射与文件校验见项目根目录的 `results_layout_migration.json`。
+`results/<experiment_id>/<model_id>/` 中 experiment_id 可包含模型 revision，因此不同模型的 experiment_id 可能不同；汇总时按共同 dataset hash + protocol + 硬件与可比较配置筛选，而不是要求各模型 experiment_id 相同。多批实验报告放独立输出目录，避免覆盖旧表。
 
 ### 10.1 统一 ASR 接口
 
@@ -558,11 +621,27 @@ class ASRAdapter(Protocol):
 - `synchronize()`：等待实际模型所在 GPU/后端的工作完成；异步后端必须验证等待完成的边界。无法验证则不声称同口径延迟。
 - 每个 worker 只加载一个模型，避免显存残留和依赖互相污染；Python/Conda 环境可以按兼容后端共享，但必须各自锁定依赖。主控进程不 import 全部模型包。
 
-### 10.2 模型配置
+### 10.2 模型配置示意
 
-`config/model_registry.yaml` 为运行时配置。Whisper-large-v3 使用 OpenAI 官方原始 .pt 权重，按官方 SHA-256 验证后离线加载；每个独立 worker 加载一次。使用 SEWATER 的 openai-whisper 20250625 原生 transcribe，单声道 16 kHz，language=zh，task=transcribe，batch=1，CUDA FP16 计算，参数以原生 FP32 驻留。
+`config/model_registry.yaml` 的单模型示例（路径、commit、实际精度待部署确认）：
 
-固定 temperature=0、beam_size=null，由接口执行贪心解码，单一温度关闭 fallback，便于重复运行。condition_on_previous_text=true 仅在单条内部原生窗口间生效，每条重新调用 transcribe。no_speech_threshold=0.6、compression_ratio_threshold=2.4、logprob_threshold=-1.0、initial_prompt=null，保留原生 30 秒滑窗与时间戳处理。固定温度时质量阈值不会触发额外温度尝试。整条音频进入一次同步计时，无外部 VAD、热词、附加语言模型或领域微调权重。
+```yaml
+models:
+  whisper_large_v3:
+    model_name: Whisper-large-v3
+    checkpoint_id: openai/whisper-large-v3
+    revision: null
+    local_model_path: null
+    adapter: benchmark.adapters.whisper:WhisperAdapter
+    python_executable: null
+    backend: null
+    requested_precision: fp16
+    device: cuda:0
+    language: zh
+    task: transcribe
+    decoding: {}
+    enabled: true
+```
 
 所有主测模型均必须注册。`revision`、环境可执行文件、权重路径与明确解码参数在正式运行前填充并校验；不使用猜测值。下载和安装应依照 §2 中对应官方仓库说明，按实际 GPU/driver 兼容性确定 torch/CUDA/依赖版本，不强行用一个环境安装全部模型。正式运行应使用本地已验证权重，禁止默认联网自动下载大型权重；涉及 `trust_remote_code` 先审阅并固定 revision。
 
@@ -650,26 +729,30 @@ fixture_peak_gpu_memory = 1024.0
 | P6 | 获准后在同一冻结选型集上正式执行三次重复 | 8 模型 summary、完整状态与重复日志 |
 | P7 | 自动生成论文表与图、完成 Pareto 与研究潜力分析 | 选型报告，保留 2–3 个模型；最终测试仍未使用 |
 
-现有入口包括清单构建、pytest 和 `python -m benchmark.runner`。实际 GPU 测试须将环境变量 `BENCHMARK_TEST_GPU_UUID` 和 `CUDA_VISIBLE_DEVICES` 设为目标 GPU 的完整 UUID。下列 audit、leakage、smoke 及论文导出脚本仍为拟开发命令。
+拟开发命令（示意，当前目录还没有这些脚本，不宣称可直接运行）：
 
 ```bash
 cd /media/xlt/203A28373A280C7A/heliox_2nd/ASR_initial_assessment
 
 # P0–P3：不下载权重，不正式跑 ASR
 python scripts/audit_dataset.py --config config/dataset_config.yaml --read-only
-/home/xlt/anaconda3/envs/SEWATER/bin/python scripts/build_manifest.py
-python scripts/check_leakage.py --manifest manifests/heliox1_benchmark_v1.jsonl
+python scripts/build_manifest.py --config config/dataset_config.yaml --split selection
+python scripts/check_leakage.py --manifest manifests/selection_v1.jsonl
 python -m pytest tests/ -q
 
 # P4：仅在用户允许且权重已存在后运行
-python -m scripts.smoke_sensevoice --model-id whisper_large_v3 --precision fp16
+python scripts/smoke_test.py --model-id whisper_large_v3 --max-samples 10
 
 # P6：仅在用户批准正式评测后运行
-python -m benchmark.runner --model-id sensevoice_small --config-version fp32_v2 \
-  --warmup development/sensevoice/warmup/{01,02,03,04,05}.wav
+python scripts/run_benchmark.py \
+  --manifest manifests/selection_v1.jsonl \
+  --model-registry config/model_registry.yaml \
+  --metrics-config config/metrics_config.yaml \
+  --model-id whisper_large_v3 --resume
 
 # 所有模型完成后汇总
-python -m scripts.summarize_results --results results --select sensevoice_small=fp32_v1
+python scripts/summarize_results.py --results results --output reports/tables
+python scripts/plot_results.py --tables reports/tables --output reports/figures
 ```
 
 禁止 `--resume` 使用不同 manifest 或不同配置的历史结果。`build_manifest.py` 只创建新清单，不能自动宣称未经审核的转录已人工确认。
@@ -694,7 +777,7 @@ python -m scripts.summarize_results --results results --select sensevoice_small=
 
 可直接将以下任务发给 Codex：
 
-> 请阅读 `Heliox_ASR_Model_Benchmark_Plan.md`、`config/metrics_config.yaml` 和 `config/metrics.py`，检查实际目录与计划的差异。以 Plan v2.0 定义的七项核心指标及 JSONL/JSON/CSV schema 为唯一统计契约，优先复用现有配置与指标代码。先只执行 P0–P1：只读检查项目结构、数据目录、配置及指标实现，建立最小回归测试与上述人工 fixture，输出问题清单、修改 diff（如需修改仅限评测代码及测试）、测试结果和下一步 P2–P3 的实施计划。不要删除或覆盖原始数据，不要修改现有 VAD/对齐产物，不要下载大型权重，不要正式运行 ASR，不要开展训练。发现真实数据缺少参考文本或逐句对齐时，只报告缺口，不编造标签。待确认 P0–P1 后再进入后续阶段。
+> 请阅读 `Heliox_ASR_Model_Benchmark_Plan.md`、`config/metrics_config.yaml` 和 `config/metrics.py`，检查实际目录与计划的差异。以 Plan **v2**.0 定义的七项核心指标及 JSONL/JSON/CSV schema 为唯一统计契约，优先复用现有配置与指标代码。先只执行 P0–P1：只读检查项目结构、数据目录、配置及指标实现，建立最小回归测试与上述人工 fixture，输出问题清单、修改 diff（如需修改仅限评测代码及测试）、测试结果和下一步 P2–P3 的实施计划。不要删除或覆盖原始数据，不要修改现有 VAD/对齐产物，不要下载大型权重，不要正式运行 ASR，不要开展训练。发现真实数据缺少参考文本或逐句对齐时，只报告缺口，不编造标签。待确认 P0–P1 后再进入后续阶段。
 
 ### 参考与依据
 
@@ -704,3 +787,4 @@ python -m scripts.summarize_results --results results --select sensevoice_small=
 - GPU 过程指标参考 [NVIDIA NVML API](https://docs.nvidia.com/deploy/nvml-api/)、[PyTorch CUDA semantics](https://pytorch.org/docs/stable/notes/cuda.html)；本方案采用观测进程峰值而非 PyTorch allocator 峰值。
 
 所有预热次数、重复次数、采样间隔、精度优先级、归一化与片段长度建议为工程默认值，不是用户已经实测或潜水行业的强制标准；变更应在正式选型前冻结，并由所有可比较模型共同遵守。
+

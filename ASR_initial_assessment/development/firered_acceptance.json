@@ -1,0 +1,284 @@
+{
+  "status": "engineering_accepted_formal_authorized",
+  "assets": {
+    "checkpoint_id": "FireRedTeam/FireRedASR2-AED",
+    "revision": "2304afed56eacfee6256dee5937ed22ffa0b64ec",
+    "local_path": "/media/xlt/203A28373A280C7A/heliox_2nd/ASR_initial_assessment/model_assets/FireRedASR2-AED/2304afed56eacfee6256dee5937ed22ffa0b64ec",
+    "files": {
+      ".gitattributes": {
+        "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+        "size": 1519
+      },
+      "README.md": {
+        "sha256": "53fedc7d3cb8ae87845862d4d5fb94ba32a4f320cbe46393c93b05dd3d1c2e22",
+        "size": 3137
+      },
+      "cmvn.ark": {
+        "sha256": "6efba6105429d1630c05d818d956bfe4edfad37a04b3b27bb5a029b9adb37945",
+        "size": 1311
+      },
+      "config.yaml": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size": 0
+      },
+      "dict.txt": {
+        "sha256": "1bc613de2112d257e61a349c3e72d1b1a9cf19c33d3ca954197ad2171e5ea07b",
+        "size": 79172
+      },
+      "model.pth.tar": {
+        "sha256": "4677cbd30988d63ed3e777f6a42a1e5260a3865317f6e15e488bef40954f7054",
+        "size": 4731558506
+      },
+      "train_bpe1000.model": {
+        "sha256": "473bbc157cb4eade2059b30a3c877a1c29bd50cadbfbed869ae36eeade7fee07",
+        "size": 251707
+      }
+    },
+    "license": "Apache-2.0"
+  },
+  "environment": "development/firered_environment.json",
+  "requirements": "development/FireRedASR2_requirements.txt",
+  "source_revision": "4e7d9aaf4482a47cec1724807026b9b151926eb5",
+  "smoke": {
+    "cuda_allocated_after_close": 9568256,
+    "environment": {
+      "cpu": "x86_64",
+      "cpu_threads": 8,
+      "cuda_build": "12.8",
+      "device": "cuda:0",
+      "driver": "575.64.03",
+      "executable": "/media/xlt/203A28373A280C7A/heliox_2nd/ASR_initial_assessment/environments/FireRedASR2/bin/python",
+      "gpu_name": "NVIDIA A40",
+      "gpu_total_memory_mib": 46068,
+      "gpu_uuid": "GPU-fea55bb1-feaa-78d1-276c-70aa239f16b7",
+      "packages": {
+        "accelerate": "1.12.0",
+        "funasr": "1.3.1",
+        "jiwer": "4.0.0",
+        "numpy": "2.2.6",
+        "nvidia-ml-py": null,
+        "openai-whisper": "20250625",
+        "opencc-python-reimplemented": "0.1.7",
+        "psutil": "7.2.2",
+        "pyyaml": "6.0.3",
+        "qwen-asr": "0.0.6",
+        "rapidfuzz": "3.14.3",
+        "torch": "2.11.0+cu128",
+        "torchaudio": "2.11.0+cu128",
+        "transformers": "4.57.6"
+      },
+      "platform": "Linux-5.15.0-107-generic-x86_64-with-glibc2.35",
+      "python": "3.10.20 | packaged by conda-forge | (main, Mar  5 2026, 16:42:22) [GCC 14.3.0]"
+    },
+    "memory_measurement": {
+      "backend": "nvml_process_tree",
+      "num_invalid_samples": 0,
+      "num_samples": 392,
+      "observed_interval_ms": 20.1046935601023,
+      "other_compute_pids": [],
+      "sampling_log": "gpu_memory.jsonl",
+      "target_interval_ms": 20,
+      "unit": "MiB"
+    },
+    "peak_mib": 6184.0,
+    "rows": [
+      {
+        "duration": 5.616,
+        "elapsed": 0.6128327850001369,
+        "encoder": [
+          {
+            "frames": 560,
+            "input_dtype": "torch.float32",
+            "output_dtype": "torch.float32",
+            "output_frames": 140,
+            "padded_frames": 560
+          }
+        ],
+        "file": "official_zh.wav",
+        "frontend": {
+          "expected_feature_frames": 560,
+          "feature_frames": 560,
+          "input_samples": 89856,
+          "output_tokens": 13
+        },
+        "raw_text": "开放时间早上九点至下午五点",
+        "text": "开放时间早上九点至下午五点"
+      },
+      {
+        "duration": 1.2083125,
+        "elapsed": 0.13061694399948465,
+        "encoder": [
+          {
+            "frames": 119,
+            "input_dtype": "torch.float32",
+            "output_dtype": "torch.float32",
+            "output_frames": 30,
+            "padded_frames": 119
+          }
+        ],
+        "file": "warmup/01.wav",
+        "frontend": {
+          "expected_feature_frames": 119,
+          "feature_frames": 119,
+          "input_samples": 19333,
+          "output_tokens": 3
+        },
+        "raw_text": "早上好",
+        "text": "早上好"
+      },
+      {
+        "duration": 5.217875,
+        "elapsed": 0.49049477499920613,
+        "encoder": [
+          {
+            "frames": 520,
+            "input_dtype": "torch.float32",
+            "output_dtype": "torch.float32",
+            "output_frames": 130,
+            "padded_frames": 520
+          }
+        ],
+        "file": "warmup/03.wav",
+        "frontend": {
+          "expected_feature_frames": 520,
+          "feature_frames": 520,
+          "input_samples": 83486,
+          "output_tokens": 18
+        },
+        "raw_text": "欢迎来到今天的开饭活动请大家依次入场",
+        "text": "欢迎来到今天的开饭活动请大家依次入场"
+      },
+      {
+        "duration": 50.8305,
+        "elapsed": 6.5665074199996525,
+        "encoder": [
+          {
+            "frames": 5081,
+            "input_dtype": "torch.float32",
+            "output_dtype": "torch.float32",
+            "output_frames": 1271,
+            "padded_frames": 5081
+          }
+        ],
+        "file": "pilot/12.wav",
+        "frontend": {
+          "expected_feature_frames": 5081,
+          "feature_frames": 5081,
+          "input_samples": 813288,
+          "output_tokens": 175
+        },
+        "raw_text": "走进展览馆首先看到的是真实的老照片讲解员带着大家从入口走到中心沿途介绍街道和建筑的变化参观结束后我们把笔记整理好走进展览馆首先看到的是真实的老照片讲解员带着大家从入口走到中心沿途介绍街道和建筑的变化参观结束后我们把笔记整理好走进展览馆首先看到的是真实的老照片讲解员带着大家从入口走到中心沿途介绍街道和建筑的变化参观结束后我们把笔记整理好明天再回到学校",
+        "text": "走进展览馆首先看到的是真实的老照片讲解员带着大家从入口走到中心沿途介绍街道和建筑的变化参观结束后我们把笔记整理好走进展览馆首先看到的是真实的老照片讲解员带着大家从入口走到中心沿途介绍街道和建筑的变化参观结束后我们把笔记整理好走进展览馆首先看到的是真实的老照片讲解员带着大家从入口走到中心沿途介绍街道和建筑的变化参观结束后我们把笔记整理好明天再回到学校"
+      }
+    ],
+    "runtime": {
+      "backend": "fireredasr2-aed-native",
+      "checkpoint_load_strict": true,
+      "decoding": {
+        "beam_size": 3,
+        "decode_max_len": 0,
+        "eos_penalty": 1.0,
+        "length_penalty": 0.6,
+        "nbest": 1,
+        "softmax_smoothing": 1.25
+      },
+      "external_lm": false,
+      "feature_dtype": "torch.float32",
+      "parameter_count": 1152521275,
+      "parameter_dtype": "torch.float32",
+      "precision": "fp32",
+      "punctuation": false,
+      "revision": "2304afed56eacfee6256dee5937ed22ffa0b64ec",
+      "source_revision": "4e7d9aaf4482a47cec1724807026b9b151926eb5",
+      "vad": false,
+      "waveform_amplitude": "native PCM16 scale, float32"
+    }
+  },
+  "pilot": {
+    "stage": "pilot",
+    "experiment_id": "d6807ad837e818851616efbfa414765dcd35ca78072289a527739181a42a3321",
+    "manifest_sha256": "38c0cffe80734f92b283aa39552bb2996fed60125a04d0e75f9770d9f0bb3ffe",
+    "metrics": {
+      "macro_depth_cer": 3.195819913611325,
+      "mean_latency": 2.210214125055523,
+      "overall_cer": 3.694267515923567,
+      "peak_gpu_memory": 6776.0,
+      "rtf": 0.1181050780682819,
+      "std_depth_cer": 1.6311273683235024,
+      "worst_depth_cer": 4.545454545454546
+    },
+    "independently_recomputed": {
+      "overall_cer": 3.694267515923567,
+      "macro_depth_cer": 3.195819913611325,
+      "worst_depth_cer": 4.545454545454546,
+      "std_depth_cer": 1.6311273683235024,
+      "rtf": 0.11810507806828187,
+      "mean_latency": 2.2102141250555225,
+      "peak_gpu_memory": 6776.0
+    },
+    "prediction_mismatches": 0,
+    "counts_per_run": [
+      12,
+      12,
+      12
+    ],
+    "pcm_overlap_counts": [
+      0,
+      0,
+      0
+    ],
+    "nvml": [
+      {
+        "run": 1,
+        "num_samples": 1663,
+        "invalid": 0,
+        "foreign_pids": [],
+        "interval_ms": {
+          "mean": 20.141613170276774,
+          "p95": 20.1265615,
+          "max": 31.040583
+        },
+        "peak_mib": 6776.0
+      },
+      {
+        "run": 2,
+        "num_samples": 1641,
+        "invalid": 0,
+        "foreign_pids": [],
+        "interval_ms": {
+          "mean": 20.141508955487804,
+          "p95": 20.116415550000003,
+          "max": 41.12601
+        },
+        "peak_mib": 6776.0
+      },
+      {
+        "run": 3,
+        "num_samples": 1670,
+        "invalid": 0,
+        "foreign_pids": [],
+        "interval_ms": {
+          "mean": 20.15818688436189,
+          "p95": 20.132348,
+          "max": 42.535437
+        },
+        "peak_mib": 6776.0
+      }
+    ],
+    "empty": 0,
+    "single_character": 0,
+    "max_latency": 6.64403143600066
+  },
+  "tests": {
+    "FireRedASR2": "112 passed; live GPU enabled",
+    "SEWATER": "112 passed; live GPU enabled"
+  },
+  "formal_authorization": "User explicitly authorized Smoke, Pilot and formal Benchmark on 2026-12-01",
+  "limitations": [
+    "Official full-system packaging Python/version declarations differ from requirements.txt; validated native AED source components in isolated Python3.10/Torch2.11 environment.",
+    "FP32 native beam=3 baseline, no precision/decoder tuning on formal outcomes.",
+    "NVML peaks are observed samples, not a guarantee of detecting every transient allocation.",
+    "Instrumented Smoke retains about 9.13 MiB PyTorch allocation after close; process exit releases CUDA resources.",
+    "Pretraining data overlap with heliox corpus remains UNKNOWN."
+  ]
+}

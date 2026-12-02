@@ -1,0 +1,58 @@
+defaults:
+  enabled: false
+  adapter: null
+  local_model_path: null
+  revision: null
+  device: cuda:0
+  requested_precision: fp16
+  language: zh
+  task: transcribe
+  quantization: null
+  decoding: {}
+  comparability_verified: false
+models:
+  glm_asr_nano_2512:
+    model_name: GLM-ASR-Nano-2512
+    checkpoint_id: zai-org/GLM-ASR-Nano-2512
+    revision: 61ba4e0b3309b6656edea3e93e419f7bd5c61957
+    local_model_path: /media/xlt/203A28373A280C7A/heliox_2nd/ASR_initial_assessment/model_assets/GLM-ASR-Nano-2512/61ba4e0b3309b6656edea3e93e419f7bd5c61957
+    asset_sha256:
+      .eval_results/open_asr_leaderboard.yaml: 9d6b0456b243879c73c9cb30bfe632ee6feeb74a2922b35667ee1d05094ba622
+      .gitattributes: 11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361
+      README.md: 9b959db4a8a0e5cbe79ecfc0939b06cd034ce69a0256de937ec516a1e58408bd
+      chat_template.jinja: 47effbd6fb4c9dc4b0e813ed19254a3440b744f838e60cfdc47491be83a56301
+      config.json: 5e410db9ee1000a87e0b0e7bf6c5d91b313887c28f769ace68a07da66613c4c9
+      generation_config.json: b703d7ad51784a4b8b7a4ab95f54c166f12e18d88ceb7a8cd307591d7694af17
+      model.safetensors: b8af83ccf6b34dfc7921cedcc46d4a6dc6aaffa661b8f71b44e3a2ff60a90a91
+      processor_config.json: 418d55d2f3025f9428c4e23465f1fdef7ad1734f0b595602b395e76c38dadb9b
+      tokenizer.json: 6a3ea16b7964ccb586b8ef90b3044470c79a4a7b41968546347de3c04ed3b6eb
+      tokenizer_config.json: 85b10ec24534c28dbf66e9e03a991f780d6e990aa94f352ab28b8ea8ca5831b7
+    adapter: benchmark.adapters.glm_asr:GLMASRAdapter
+    backend: transformers-glmasr
+    transformers_version: 5.1.0
+    backend_version: 5.1.0
+    model_license: MIT
+    weight_source: https://huggingface.co/zai-org/GLM-ASR-Nano-2512
+    weight_bytes: 4515776712
+    reference_source_revision: a324aa59a30952c54e8097c85efea592b7fafd81
+    python_executable: /media/xlt/203A28373A280C7A/heliox_2nd/ASR_initial_assessment/environments/GLMASR/bin/python
+    conda_environment: /media/xlt/203A28373A280C7A/heliox_2nd/ASR_initial_assessment/environments/GLMASR
+    enabled: true
+    comparability_verified: false
+    requested_precision: bf16
+    config_version: bf16_v1
+    device: cuda:0
+    batch_size: 1
+    language: zh
+    task: transcribe
+    quantization: null
+    vad_enabled: false
+    hotword_enabled: false
+    external_lm_enabled: false
+    timestamp_enabled: false
+    attention_implementation: sdpa
+    decoding:
+      do_sample: false
+      num_beams: 1
+      max_new_tokens: 500
+    parameter_count: 2257843200

@@ -1,0 +1,48 @@
+GLM-ASR-Nano-2512: manual formal evaluation (not executed by Codex)
+Run only when the A40 has no other compute tasks. Existing output-directory
+conflict protection is retained. Do not add --resume to start a different experiment.
+
+cd /media/xlt/203A28373A280C7A/heliox_2nd/ASR_initial_assessment
+
+CUDA_VISIBLE_DEVICES=GPU-fea55bb1-feaa-78d1-276c-70aa239f16b7 \
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+./environments/GLMASR/bin/python -B -m benchmark.runner \
+  --model-id glm_asr_nano_2512 \
+  --model-registry config/model_registry.yaml \
+  --config-version bf16_v1 \
+  --warmup development/sensevoice/warmup/01.wav \
+           development/sensevoice/warmup/02.wav \
+           development/sensevoice/warmup/03.wav \
+           development/sensevoice/warmup/04.wav \
+           development/sensevoice/warmup/05.wav \
+  --output-root results
+
+After all three formal runs complete, verify from raw saved records:
+
+./environments/GLMASR/bin/python -B -m scripts.verify_glm_asr --stage benchmark
+
+The verifier creates verification.json once and does not execute inference.
+Expected formal result directory:
+results/glm_asr_nano_2512/benchmark/heliox1_benchmark_v1/bf16_v1/
+
+After verification, refresh the formal comparison using explicit versions:
+
+./environments/GLMASR/bin/python -B -m scripts.summarize_results \
+  --allow-heterogeneous-software-env \
+  --select sensevoice_small=fp32_v1 \
+  --select whisper_large_v3=fp16_v1 \
+  --select paraformer_zh=fp32_v1 \
+  --select qwen3_asr_0_6b=bf16_v2 \
+  --select qwen3_asr_1_7b=bf16_v1 \
+  --select fireredasr2_aed=fp32_v1 \
+  --select fun_asr_nano_2512=fp32_v1 \
+  --select glm_asr_nano_2512=bf16_v1
+
+Comparison destination: results/_model_comparison/heliox1_benchmark_v1/
+Cross-software allowance preserves data/scoring/hardware/protocol checks.
+GPU-interfered or otherwise unqualified runs remain excluded from the formal
+main table under the existing rules. Pilot never enters formal comparison.
+
+Engineering evidence: development/glm_acceptance.json
+Full dependency list: development/GLMASR_requirements.txt
+Asset hashes: model_assets/GLM-ASR-Nano-2512/assets.json

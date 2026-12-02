@@ -1,0 +1,574 @@
+{
+  "status": "engineering_accepted_with_documented_limits",
+  "assets": {
+    "checkpoint_id": "zai-org/GLM-ASR-Nano-2512",
+    "revision": "61ba4e0b3309b6656edea3e93e419f7bd5c61957",
+    "local_path": "/media/xlt/203A28373A280C7A/heliox_2nd/ASR_initial_assessment/model_assets/GLM-ASR-Nano-2512/61ba4e0b3309b6656edea3e93e419f7bd5c61957",
+    "files": {
+      ".eval_results/open_asr_leaderboard.yaml": {
+        "sha256": "9d6b0456b243879c73c9cb30bfe632ee6feeb74a2922b35667ee1d05094ba622",
+        "size": 2129
+      },
+      ".gitattributes": {
+        "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+        "size": 1519
+      },
+      "README.md": {
+        "sha256": "9b959db4a8a0e5cbe79ecfc0939b06cd034ce69a0256de937ec516a1e58408bd",
+        "size": 4767
+      },
+      "chat_template.jinja": {
+        "sha256": "47effbd6fb4c9dc4b0e813ed19254a3440b744f838e60cfdc47491be83a56301",
+        "size": 851
+      },
+      "config.json": {
+        "sha256": "5e410db9ee1000a87e0b0e7bf6c5d91b313887c28f769ace68a07da66613c4c9",
+        "size": 1448
+      },
+      "generation_config.json": {
+        "sha256": "b703d7ad51784a4b8b7a4ab95f54c166f12e18d88ceb7a8cd307591d7694af17",
+        "size": 151
+      },
+      "model.safetensors": {
+        "sha256": "b8af83ccf6b34dfc7921cedcc46d4a6dc6aaffa661b8f71b44e3a2ff60a90a91",
+        "size": 4515776712
+      },
+      "processor_config.json": {
+        "sha256": "418d55d2f3025f9428c4e23465f1fdef7ad1734f0b595602b395e76c38dadb9b",
+        "size": 537
+      },
+      "tokenizer.json": {
+        "sha256": "6a3ea16b7964ccb586b8ef90b3044470c79a4a7b41968546347de3c04ed3b6eb",
+        "size": 6834995
+      },
+      "tokenizer_config.json": {
+        "sha256": "85b10ec24534c28dbf66e9e03a991f780d6e990aa94f352ab28b8ea8ca5831b7",
+        "size": 817
+      }
+    },
+    "model_license": "MIT",
+    "reference_code_license": "Apache-2.0"
+  },
+  "environment": "development/glm_environment.json",
+  "requirements": "development/GLMASR_requirements.txt",
+  "pip_check": "No broken requirements found.",
+  "smoke": {
+    "cuda_allocated_after_close": 9568256,
+    "environment": {
+      "cpu": "x86_64",
+      "cpu_threads": 8,
+      "cuda_build": "12.8",
+      "device": "cuda:0",
+      "driver": "575.64.03",
+      "executable": "/media/xlt/203A28373A280C7A/heliox_2nd/ASR_initial_assessment/environments/GLMASR/bin/python",
+      "gpu_name": "NVIDIA A40",
+      "gpu_total_memory_mib": 46068,
+      "gpu_uuid": "GPU-fea55bb1-feaa-78d1-276c-70aa239f16b7",
+      "packages": {
+        "accelerate": "1.12.0",
+        "funasr": "1.3.1",
+        "jiwer": "4.0.0",
+        "numpy": "2.2.6",
+        "nvidia-ml-py": null,
+        "openai-whisper": "20250625",
+        "opencc-python-reimplemented": "0.1.7",
+        "psutil": "7.2.2",
+        "pyyaml": "6.0.3",
+        "qwen-asr": null,
+        "rapidfuzz": "3.14.3",
+        "torch": "2.11.0+cu128",
+        "torchaudio": "2.11.0+cu128",
+        "transformers": "5.1.0"
+      },
+      "platform": "Linux-5.15.0-107-generic-x86_64-with-glibc2.35",
+      "python": "3.10.20 | packaged by conda-forge | (main, Mar  5 2026, 16:42:22) [GCC 14.3.0]"
+    },
+    "memory_measurement": {
+      "backend": "nvml_process_tree",
+      "num_invalid_samples": 0,
+      "num_samples": 141,
+      "observed_interval_ms": 20.716437607142858,
+      "other_compute_pids": [],
+      "sampling_log": "gpu_memory.jsonl",
+      "target_interval_ms": 20,
+      "unit": "MiB"
+    },
+    "peak_mib": 4834.0,
+    "rows": [
+      {
+        "chunks": [
+          {
+            "dtype": "float32",
+            "samples": 89856
+          }
+        ],
+        "duration": 5.616,
+        "elapsed": 0.7982855469999777,
+        "encoder": {
+          "input_dtype": "torch.bfloat16",
+          "input_shape": [
+            1,
+            128,
+            3000
+          ],
+          "output_dtype": "torch.bfloat16",
+          "output_shape": [
+            1,
+            1500,
+            1280
+          ]
+        },
+        "file": "official_zh.wav",
+        "generation": {
+          "cap_reached": false,
+          "eos_reached": true,
+          "feature_dtype": "torch.bfloat16",
+          "feature_shape": [
+            1,
+            128,
+            3000
+          ],
+          "max_new_tokens": 500,
+          "raw_decoded": "开放时间：早上9点至下午5点<|user|>",
+          "token_ids": [
+            7951,
+            1867,
+            780,
+            23418,
+            57,
+            952,
+            1616,
+            13111,
+            53,
+            952,
+            59253
+          ],
+          "tokens": 11,
+          "valid_feature_lengths": [
+            562
+          ]
+        },
+        "input_samples": 89856,
+        "raw_text": "开放时间：早上9点至下午5点",
+        "text": "开放时间：早上9点至下午5点"
+      },
+      {
+        "chunks": [
+          {
+            "dtype": "float32",
+            "samples": 19333
+          }
+        ],
+        "duration": 1.2083125,
+        "elapsed": 0.154256950999752,
+        "encoder": {
+          "input_dtype": "torch.bfloat16",
+          "input_shape": [
+            1,
+            128,
+            3000
+          ],
+          "output_dtype": "torch.bfloat16",
+          "output_shape": [
+            1,
+            1500,
+            1280
+          ]
+        },
+        "file": "warmup/01.wav",
+        "generation": {
+          "cap_reached": false,
+          "eos_reached": true,
+          "feature_dtype": "torch.bfloat16",
+          "feature_shape": [
+            1,
+            128,
+            3000
+          ],
+          "max_new_tokens": 500,
+          "raw_decoded": "早上好<|user|>",
+          "token_ids": [
+            23418,
+            906,
+            59253
+          ],
+          "tokens": 3,
+          "valid_feature_lengths": [
+            121
+          ]
+        },
+        "input_samples": 19333,
+        "raw_text": "早上好",
+        "text": "早上好"
+      },
+      {
+        "chunks": [
+          {
+            "dtype": "float32",
+            "samples": 83486
+          }
+        ],
+        "duration": 5.217875,
+        "elapsed": 0.48310597599993343,
+        "encoder": {
+          "input_dtype": "torch.bfloat16",
+          "input_shape": [
+            1,
+            128,
+            3000
+          ],
+          "output_dtype": "torch.bfloat16",
+          "output_shape": [
+            1,
+            1500,
+            1280
+          ]
+        },
+        "file": "warmup/03.wav",
+        "generation": {
+          "cap_reached": false,
+          "eos_reached": true,
+          "feature_dtype": "torch.bfloat16",
+          "feature_shape": [
+            1,
+            128,
+            3000
+          ],
+          "max_new_tokens": 500,
+          "raw_decoded": "欢迎来到天街的开放活动，请大家一起入场。<|user|>",
+          "token_ids": [
+            11731,
+            12826,
+            984,
+            5312,
+            281,
+            7951,
+            2367,
+            15357,
+            3595,
+            4708,
+            1131,
+            1223,
+            326,
+            59253
+          ],
+          "tokens": 14,
+          "valid_feature_lengths": [
+            522
+          ]
+        },
+        "input_samples": 83486,
+        "raw_text": "欢迎来到天街的开放活动，请大家一起入场。",
+        "text": "欢迎来到天街的开放活动，请大家一起入场。"
+      },
+      {
+        "chunks": [
+          {
+            "dtype": "float32",
+            "samples": 480000
+          },
+          {
+            "dtype": "float32",
+            "samples": 333288
+          }
+        ],
+        "duration": 50.8305,
+        "elapsed": 1.3168824869999298,
+        "encoder": {
+          "input_dtype": "torch.bfloat16",
+          "input_shape": [
+            2,
+            128,
+            3000
+          ],
+          "output_dtype": "torch.bfloat16",
+          "output_shape": [
+            2,
+            1500,
+            1280
+          ]
+        },
+        "file": "pilot/12.wav",
+        "generation": {
+          "cap_reached": false,
+          "eos_reached": true,
+          "feature_dtype": "torch.bfloat16",
+          "feature_shape": [
+            2,
+            128,
+            3000
+          ],
+          "max_new_tokens": 500,
+          "raw_decoded": "走进展览馆，首先看到的是城市的老照片。展览员带着大家从入口走到中心，沿途介绍街道和建筑的变化。参观结束后，我们把笔记整理好，明天再回到学校。<|user|>",
+          "token_ids": [
+            16685,
+            23734,
+            4552,
+            29607,
+            4722,
+            2957,
+            3551,
+            21917,
+            12299,
+            326,
+            23734,
+            1224,
+            11829,
+            3595,
+            1058,
+            24722,
+            23408,
+            3331,
+            300,
+            7035,
+            6124,
+            5475,
+            13429,
+            490,
+            5074,
+            13886,
+            326,
+            19340,
+            25157,
+            5479,
+            1592,
+            22657,
+            13713,
+            906,
+            300,
+            21995,
+            1785,
+            12742,
+            3751,
+            326,
+            59253
+          ],
+          "tokens": 41,
+          "valid_feature_lengths": [
+            3000,
+            2084
+          ]
+        },
+        "input_samples": 813288,
+        "raw_text": "走进展览馆，首先看到的是城市的老照片。展览员带着大家从入口走到中心，沿途介绍街道和建筑的变化。参观结束后，我们把笔记整理好，明天再回到学校。",
+        "text": "走进展览馆，首先看到的是城市的老照片。展览员带着大家从入口走到中心，沿途介绍街道和建筑的变化。参观结束后，我们把笔记整理好，明天再回到学校。"
+      }
+    ],
+    "runtime": {
+      "attention_implementation": "sdpa",
+      "backend": "transformers-glmasr",
+      "backend_version": "5.1.0",
+      "checkpoint_load_mismatches": {},
+      "chunk_seconds": 30,
+      "decoding": {
+        "do_sample": false,
+        "max_new_tokens": 500,
+        "num_beams": 1
+      },
+      "effective_window_limit_seconds": 630.0,
+      "generation_config": {
+        "_from_model_config": true,
+        "assistant_confidence_threshold": null,
+        "assistant_early_exit": null,
+        "assistant_lookbehind": null,
+        "bad_words_ids": null,
+        "begin_suppress_tokens": null,
+        "bos_token_id": 1,
+        "cache_config": null,
+        "cache_implementation": null,
+        "compile_config": null,
+        "constraints": null,
+        "decoder_start_token_id": null,
+        "disable_compile": null,
+        "diversity_penalty": null,
+        "do_sample": null,
+        "dola_layers": null,
+        "early_stopping": null,
+        "encoder_no_repeat_ngram_size": null,
+        "encoder_repetition_penalty": null,
+        "eos_token_id": [
+          59246,
+          59253,
+          59255
+        ],
+        "epsilon_cutoff": null,
+        "eta_cutoff": null,
+        "exponential_decay_length_penalty": null,
+        "force_words_ids": null,
+        "forced_bos_token_id": null,
+        "forced_eos_token_id": null,
+        "guidance_scale": null,
+        "is_assistant": null,
+        "length_penalty": null,
+        "low_memory": null,
+        "max_length": null,
+        "max_matching_ngram_size": null,
+        "max_new_tokens": null,
+        "max_time": null,
+        "min_length": null,
+        "min_new_tokens": null,
+        "min_p": null,
+        "no_repeat_ngram_size": null,
+        "num_assistant_tokens": null,
+        "num_assistant_tokens_schedule": null,
+        "num_beam_groups": null,
+        "num_beams": null,
+        "num_return_sequences": null,
+        "output_attentions": null,
+        "output_hidden_states": null,
+        "output_logits": null,
+        "output_scores": null,
+        "pad_token_id": null,
+        "penalty_alpha": null,
+        "prefill_chunk_size": null,
+        "prompt_lookup_num_tokens": null,
+        "remove_invalid_values": null,
+        "renormalize_logits": null,
+        "repetition_penalty": null,
+        "return_dict_in_generate": null,
+        "sequence_bias": null,
+        "stop_strings": null,
+        "suppress_tokens": null,
+        "target_lookbehind": null,
+        "temperature": null,
+        "token_healing": null,
+        "top_h": null,
+        "top_k": null,
+        "top_p": null,
+        "transformers_version": "5.1.0",
+        "typical_p": null,
+        "use_cache": null,
+        "watermarking_config": null
+      },
+      "language_control": "native recognition; no explicit language argument",
+      "native_prompt": "Please transcribe this audio into text",
+      "parameter_count": 2257843200,
+      "parameter_dtype": "torch.bfloat16",
+      "precision": "bf16",
+      "processor_max_audio_len": 655,
+      "revision": "61ba4e0b3309b6656edea3e93e419f7bd5c61957"
+    },
+    "scope": "Instrumented development Smoke only"
+  },
+  "pilot": {
+    "stage": "pilot",
+    "experiment_id": "7db08d1a5831355639f05d11cad56983b1f6e7f924a2c6f7335917fa456cadbf",
+    "manifest_sha256": "38c0cffe80734f92b283aa39552bb2996fed60125a04d0e75f9770d9f0bb3ffe",
+    "metrics": {
+      "macro_depth_cer": 30.47767510957695,
+      "mean_latency": 0.748949338166704,
+      "overall_cer": 56.30573248407643,
+      "peak_gpu_memory": 4834.0,
+      "rtf": 0.04002088261522831,
+      "std_depth_cer": 24.54467100557711,
+      "worst_depth_cer": 65.1840490797546
+    },
+    "independently_recomputed": {
+      "overall_cer": 56.30573248407644,
+      "macro_depth_cer": 30.47767510957695,
+      "worst_depth_cer": 65.1840490797546,
+      "std_depth_cer": 24.544671005577108,
+      "rtf": 0.040020882615228306,
+      "mean_latency": 0.748949338166704,
+      "peak_gpu_memory": 4834.0
+    },
+    "prediction_mismatches": 0,
+    "counts_per_run": [
+      12,
+      12,
+      12
+    ],
+    "pcm_overlap_counts": [
+      0,
+      0,
+      0
+    ],
+    "nvml": [
+      {
+        "run": 1,
+        "num_samples": 602,
+        "invalid": 0,
+        "foreign_pids": [],
+        "interval_ms": {
+          "mean": 20.086680650582363,
+          "p95": 20.128665,
+          "max": 20.944803
+        },
+        "peak_mib": 4834.0
+      },
+      {
+        "run": 2,
+        "num_samples": 628,
+        "invalid": 0,
+        "foreign_pids": [],
+        "interval_ms": {
+          "mean": 20.08079222009569,
+          "p95": 20.1244953,
+          "max": 24.682026
+        },
+        "peak_mib": 4834.0
+      },
+      {
+        "run": 3,
+        "num_samples": 616,
+        "invalid": 0,
+        "foreign_pids": [],
+        "interval_ms": {
+          "mean": 20.070916564227645,
+          "p95": 20.1312534,
+          "max": 21.99252
+        },
+        "peak_mib": 4834.0
+      }
+    ],
+    "empty": 0,
+    "single_character": 0,
+    "max_latency": 1.4901799300000675
+  },
+  "tests": {
+    "GLMASR": "121 passed, 1 warning, 8 subtests passed in 47.84s; live CUDA/NVML enabled",
+    "SEWATER": "121 passed in 32.74s; live CUDA/NVML enabled"
+  },
+  "scoring_equivalence_cases": 3132,
+  "global_unicode_digest_equal": false,
+  "registered_enabled": true,
+  "registry_sha256": "1c2b52c68fa67d0b06577b04bb3c703a198fc2758b78a09adf72ce88f5c18747",
+  "formal_inference_executed": false,
+  "formal_policy": "User manual execution only",
+  "frozen_manifest_sha256": "2ac57842a6be5f82d0d7935d7c4d7dba6bdb41c6327bd7b87575425c34ef7e9a",
+  "prior_model_configurations_unchanged": true,
+  "final_gpu": {
+    "uuid": "GPU-fea55bb1-feaa-78d1-276c-70aa239f16b7",
+    "memory_used_mib": 14,
+    "utilization_percent": 0,
+    "compute_processes": []
+  },
+  "changed_files": [
+    "benchmark/adapters/glm_asr.py",
+    "scripts/smoke_glm_asr.py",
+    "scripts/verify_glm_asr.py",
+    "tests/test_glm_asr.py",
+    "config/model_registry.yaml"
+  ],
+  "limits": [
+    "Native Transformers 5.1.0 implementation, not old reference inference.py; official checkpoint and processor from one fixed snapshot. Model license MIT; reference repository code license Apache-2.0.",
+    "Actual all-component parameter count 2257843200; marketing model size does not replace this measured count.",
+    "Independent Qwen3ASR clone only: qwen-asr removed in clone to allow Transformers 5.1.0. Original environments unchanged. PCM arrays bypass file/URL decoding.",
+    "BF16 parameter residency and observed audio encoder input/output; this does not assert every kernel accumulator is BF16.",
+    "Native generic transcription prompt, no explicit language argument or domain prompt, no external VAD/hotword/LM/timestamps.",
+    "Native 30-second windows; max_audio_len=655 yields 21 windows and effective limit 630 seconds. Adapter rejects longer inputs to prevent native silent truncation. Longest validation 50.8305 seconds.",
+    "Longest development waveform fully observed as 480000+333288 samples; 41 generated tokens and native EOS, no 500-token cap. Output omits repeated paragraph content. Normal EOS does not prove semantic completeness or exclude premature semantic stopping.",
+    "All four instrumented Smoke samples reached EOS below token cap. Timed Pilot does not collect token/EOS termination evidence; no such claim is made for Pilot/formal.",
+    "Instrumented Smoke overhead is not included in Pilot or formal efficiency measurements.",
+    "Peak memory is sampled NVML observation. After instrumented adapter.close about 9.13 MiB allocation remained until process exit; final GPU idle at 14 MiB with no compute PID.",
+    "3132 tested scoring pairs match exactly; Python Unicode behavior differs globally.",
+    "Synthetic development accuracy does not establish heliox-domain accuracy. Pretraining-data overlap UNKNOWN."
+  ],
+  "final_checks": {
+    "registry_and_provenance": "passed",
+    "scope_diff_whitespace": "passed",
+    "workspace_diff_check": "Existing unrelated Heliox_ASR_Model_Benchmark_Plan.md has trailing whitespace at line 6 and blank EOF at line 790; unchanged by GLM task.",
+    "formal_directory_absent": true,
+    "manual_commands": "development/glm_execution_commands.txt"
+  }
+}

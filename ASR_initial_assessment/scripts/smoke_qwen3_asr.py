@@ -1,4 +1,5 @@
 """Instrumented shared four-WAV smoke; never reads formal audio."""
+import argparse
 import json
 import wave
 from pathlib import Path
@@ -13,9 +14,13 @@ from benchmark.result_io import write_json
 
 
 def main():
-    cfg=yaml.safe_load((PROJECT/'development/qwen3_asr_candidate.yaml').read_text())
-    cfg=dict(cfg['defaults'],**cfg['models']['qwen3_asr_0_6b'])
-    directory=PROJECT/'results/qwen3_asr_0_6b/smoke/bf16'
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--registry',type=Path,default=PROJECT/'development/qwen3_asr_candidate.yaml')
+    parser.add_argument('--model-id',default='qwen3_asr_0_6b',choices=['qwen3_asr_0_6b','qwen3_asr_1_7b'])
+    args=parser.parse_args()
+    cfg=yaml.safe_load(args.registry.read_text())
+    cfg=dict(cfg['defaults'],**cfg['models'][args.model_id])
+    directory=PROJECT/'results'/args.model_id/'smoke/bf16'
     directory.mkdir(parents=True,exist_ok=False)
     report=dict(environment=environment('cuda:0'),rows=[])
     adapter=Qwen3ASRAdapter()

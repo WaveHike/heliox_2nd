@@ -109,7 +109,8 @@ def model_summary(directory, metadata, runs):
                          if statuses <= {"complete", "memory_unavailable"} else "incomplete")
     notes = summary["comparability_notes"].copy()
     if any(r.get("memory_measurement", {}).get("other_compute_pids") for r in runs):
-        notes.append("other compute processes observed on the target GPU")
+        if "other compute processes observed on the target GPU" not in notes:
+            notes.append("other compute processes observed on the target GPU")
     if not complete:
         notes.append("planned runs lack complete performance or memory data")
     if first["statistics"]["num_depths"] < 2:

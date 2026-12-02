@@ -51,7 +51,7 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf8"))
 
 
-def verify_experiment(path, model_id, manifest, rows, protocol="offline_v1"):
+def verify_experiment(path, model_id, manifest, rows, protocol="offline_v1", *, require_comparable=True):
     """Read-only replay, shared with pilot acceptance. Only the CLI selects formal experiments."""
     s = read_json(path / "summary.json")
     cfg = yaml.safe_load((path / "resolved_config.yaml").read_text())
@@ -72,7 +72,7 @@ def verify_experiment(path, model_id, manifest, rows, protocol="offline_v1"):
           and s["schema_version"] == evaluation["schema_version"]
           and s["checkpoint_id"] == model["checkpoint_id"] and s["model_revision"] == model["revision"],
           "incomplete experiment or inconsistent metadata")
-    if protocol == "offline_v1":
+    if protocol == "offline_v1" and require_comparable:
         check(s["comparable"] and not s["comparability_notes"] and model["comparability_verified"],
               "formal experiment has comparability restrictions")
     check(s["device"] == env["device"] == model["device"] == "cuda:0"
@@ -223,6 +223,15 @@ def generate(root, registry, selections, allow_heterogeneous_software_env=False)
             check(s["checkpoint_id"] == models[key]["checkpoint_id"], "registry checkpoint mismatch")
         except (OSError, ValueError, TypeError, KeyError, yaml.YAMLError) as exc:
             entry.update(status="excluded", reason=str(exc))
+            if str(exc) == "formal experiment has comparability restrictions":
+                try:
+                    audit, _, audit_env = verify_experiment(path, key, FROZEN, rows, require_comparable=False)
+                    entry.update(accuracy_status="verified_from_raw_records", efficiency_status="pending_comparability_acceptance",
+                                 efficiency_ranked=False, experiment_id=audit["experiment_id"],
+                                 observed_metrics=audit["metrics"], comparability_notes=audit["comparability_notes"],
+                                 software_environment=audit_env)
+                except (OSError, ValueError, TypeError, KeyError, yaml.YAMLError) as audit_error:
+                    entry["accuracy_status"] = "unverified: " + str(audit_error)
             print("Excluded {}: {}".format(key, exc), file=sys.stderr)
             continue
         gpu = {k: env[k] for k in ("gpu_name", "gpu_uuid", "gpu_total_memory_mib", "driver", "cuda_build")}
@@ -270,6 +279,9 @@ def generate(root, registry, selections, allow_heterogeneous_software_env=False)
             csv_file(stage / (filename + ".csv"), fields, ([r[f] for f in fields] for r in data))
         markdown(stage / "paper_depth_table.md", ["Model"] + ["{} m CER (%)".format(d) for d in depths], depth_paper)
         write_json(stage / "sources.json", provenance)
+        csv_file(stage / "accuracy_only_diagnostics.csv", ("model_id", "accuracy_status", "efficiency_status", *KEYS),
+                 ([key, value["accuracy_status"], value["efficiency_status"], *[value["observed_metrics"][k] for k in KEYS]]
+                  for key, value in provenance.items() if value.get("accuracy_status") == "verified_from_raw_records"))
         figures(stage / "figures", names, summaries, depth, sentences)
         # Replace only our generated files. Discard obsolete multi-model plots after a selection changes.
         fd = os.open(target, os.O_RDONLY | os.O_DIRECTORY)

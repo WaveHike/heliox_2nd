@@ -1,0 +1,694 @@
+{
+  "status": "engineering_accepted_with_documented_limits",
+  "assets": {
+    "checkpoint_id": "FunAudioLLM/Fun-ASR-Nano-2512",
+    "revision": "272c57b82523ada6fd87095e955f8e29100979ab",
+    "local_path": "/media/xlt/203A28373A280C7A/heliox_2nd/ASR_initial_assessment/model_assets/Fun-ASR-Nano-2512/272c57b82523ada6fd87095e955f8e29100979ab",
+    "files": {
+      ".gitattributes": {
+        "sha256": "c6391bc5513b1407e95e1b5567f11dd7f71616ee294f85b133d397afe72d5e2d",
+        "size": 2161
+      },
+      "Qwen3-0.6B/config.json": {
+        "sha256": "660db3b73d788119c04535e48cf9be5f55bc3100841a718637ae695b442f27dd",
+        "size": 726
+      },
+      "Qwen3-0.6B/generation_config.json": {
+        "sha256": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+        "size": 239
+      },
+      "Qwen3-0.6B/merges.txt": {
+        "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+        "size": 1671853
+      },
+      "Qwen3-0.6B/tokenizer.json": {
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "size": 11422654
+      },
+      "Qwen3-0.6B/tokenizer_config.json": {
+        "sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+        "size": 9732
+      },
+      "Qwen3-0.6B/vocab.json": {
+        "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+        "size": 2776833
+      },
+      "README.md": {
+        "sha256": "c6b3c162768ab8482d65aabb836d2216b137b5fe10276c2dbc3e21c362d741e1",
+        "size": 14586
+      },
+      "README_zh.md": {
+        "sha256": "ba64e2ef164fc40b8e3b6cf584b9459bcd738e008a0d0f5f08f1ef398b91b0bd",
+        "size": 12216
+      },
+      "config.yaml": {
+        "sha256": "daed38ea6484f5650fb32cbd9069b9aa13880acaf2bcb1f0bf4be2712837917c",
+        "size": 3140
+      },
+      "configuration.json": {
+        "sha256": "b64a3a55d35bcbe2cf4d31f2d3ef25a423d3ba2ebff203298c27fa055f3c7612",
+        "size": 398
+      },
+      "example/en.mp3": {
+        "sha256": "f10378336a4e584f3f63799e62f99d5add3c2a401b51d3abe7d3a3a82f255ada",
+        "size": 57441
+      },
+      "example/ja.mp3": {
+        "sha256": "496dbc43b289e1d0d0cb916df9737450bca56acd8aaca046a7a2472363b1be53",
+        "size": 57837
+      },
+      "example/ko.mp3": {
+        "sha256": "8612f62db8319a6cb4ab4b1d2039bfc32f174f89611889ddafdeb5c0a6070b5f",
+        "size": 27909
+      },
+      "example/yue.mp3": {
+        "sha256": "5098eebc13530a66e4eac1f30d3246e65c9cfc4e096665f9d395aca8eff0d181",
+        "size": 31246
+      },
+      "example/zh.mp3": {
+        "sha256": "0e64de19e4ff9a02e682955c9112f32d2317cfdbb5bc2f3504664044c993f195",
+        "size": 44973
+      },
+      "images/compare_en.png": {
+        "sha256": "9c30014920ba46df9dca1030acdc4ca15311e75b3b26e5a00ea6ae80a019c451",
+        "size": 214080
+      },
+      "images/compare_zh.png": {
+        "sha256": "8c56704ba4aed9756884251e3a499e44784b4dac2bb5252afe118e37498ea728",
+        "size": 162178
+      },
+      "images/funasr-v2.png": {
+        "sha256": "c73a21e7b32e1bea400ac88ae354d2415493aa45b72c8d5bf4ee67143facd97b",
+        "size": 611140
+      },
+      "model.pt": {
+        "sha256": "55ae0d2fee369f0f11cce0795f6927934ad17cf11b278a7e56a51272074160bb",
+        "size": 1971149431
+      },
+      "multilingual.tiktoken": {
+        "sha256": "747979631e813193436aabcff7c1c235d37de8097b71c563ec8b63b7a515c718",
+        "size": 907395
+      }
+    },
+    "license": "Apache-2.0"
+  },
+  "environment": "development/fun_nano_environment.json",
+  "requirements": "development/FunASRNano_requirements.txt",
+  "smoke": {
+    "cuda_allocated_after_close": 9568256,
+    "environment": {
+      "cpu": "x86_64",
+      "cpu_threads": 8,
+      "cuda_build": "12.8",
+      "device": "cuda:0",
+      "driver": "575.64.03",
+      "executable": "/media/xlt/203A28373A280C7A/heliox_2nd/ASR_initial_assessment/environments/FunASRNano/bin/python",
+      "gpu_name": "NVIDIA A40",
+      "gpu_total_memory_mib": 46068,
+      "gpu_uuid": "GPU-fea55bb1-feaa-78d1-276c-70aa239f16b7",
+      "packages": {
+        "accelerate": "1.12.0",
+        "funasr": "1.3.26",
+        "jiwer": "4.0.0",
+        "numpy": "2.2.6",
+        "nvidia-ml-py": null,
+        "openai-whisper": "20250625",
+        "opencc-python-reimplemented": "0.1.7",
+        "psutil": "7.2.2",
+        "pyyaml": "6.0.3",
+        "qwen-asr": "0.0.6",
+        "rapidfuzz": "3.14.3",
+        "torch": "2.11.0+cu128",
+        "torchaudio": "2.11.0+cu128",
+        "transformers": "4.57.6"
+      },
+      "platform": "Linux-5.15.0-107-generic-x86_64-with-glibc2.35",
+      "python": "3.10.20 | packaged by conda-forge | (main, Mar  5 2026, 16:42:22) [GCC 14.3.0]"
+    },
+    "memory_measurement": {
+      "backend": "nvml_process_tree",
+      "num_invalid_samples": 0,
+      "num_samples": 334,
+      "observed_interval_ms": 20.067790396396394,
+      "other_compute_pids": [],
+      "sampling_log": "gpu_memory.jsonl",
+      "target_interval_ms": 20,
+      "unit": "MiB"
+    },
+    "peak_mib": 3778.0,
+    "rows": [
+      {
+        "duration": 5.616,
+        "elapsed": 0.704314885999338,
+        "encoder": [
+          {
+            "input_dtype": "torch.float32",
+            "input_frames": 94,
+            "input_shape": [
+              1,
+              94,
+              560
+            ],
+            "output_dtype": "torch.float32",
+            "output_frames": 94
+          }
+        ],
+        "file": "official_zh.wav",
+        "frontend": {
+          "dtype": "torch.float32",
+          "feature_frames": 94,
+          "input_samples": 89856,
+          "shape": [
+            1,
+            94,
+            560
+          ]
+        },
+        "generation": {
+          "cap_reached": false,
+          "do_sample": false,
+          "eos_reached": true,
+          "input_embedding_shape": [
+            1,
+            37,
+            1024
+          ],
+          "max_new_tokens": 512,
+          "num_beams": 1,
+          "raw_decoded": "开饭时间早上九点至下午五点。<|im_end|>",
+          "token_ids": [
+            29767,
+            99938,
+            20450,
+            105083,
+            99609,
+            27442,
+            56137,
+            102172,
+            75108,
+            27442,
+            1773,
+            151645
+          ],
+          "tokens": 12
+        },
+        "input_samples": 89856,
+        "logits_dtype": "torch.float32",
+        "raw_text": "开饭时间早上九点至下午五点。",
+        "text": "开饭时间早上九点至下午五点。"
+      },
+      {
+        "duration": 1.2083125,
+        "elapsed": 0.23264801900222665,
+        "encoder": [
+          {
+            "input_dtype": "torch.float32",
+            "input_frames": 20,
+            "input_shape": [
+              1,
+              20,
+              560
+            ],
+            "output_dtype": "torch.float32",
+            "output_frames": 20
+          }
+        ],
+        "file": "warmup/01.wav",
+        "frontend": {
+          "dtype": "torch.float32",
+          "feature_frames": 20,
+          "input_samples": 19333,
+          "shape": [
+            1,
+            20,
+            560
+          ]
+        },
+        "generation": {
+          "cap_reached": false,
+          "do_sample": false,
+          "eos_reached": true,
+          "input_embedding_shape": [
+            1,
+            28,
+            1024
+          ],
+          "max_new_tokens": 512,
+          "num_beams": 1,
+          "raw_decoded": "早上好。<|im_end|>",
+          "token_ids": [
+            105083,
+            52801,
+            1773,
+            151645
+          ],
+          "tokens": 4
+        },
+        "input_samples": 19333,
+        "logits_dtype": "torch.float32",
+        "raw_text": "早上好。",
+        "text": "早上好。"
+      },
+      {
+        "duration": 5.217875,
+        "elapsed": 0.7850651219996507,
+        "encoder": [
+          {
+            "input_dtype": "torch.float32",
+            "input_frames": 87,
+            "input_shape": [
+              1,
+              87,
+              560
+            ],
+            "output_dtype": "torch.float32",
+            "output_frames": 87
+          }
+        ],
+        "file": "warmup/03.wav",
+        "frontend": {
+          "dtype": "torch.float32",
+          "feature_frames": 87,
+          "input_samples": 83486,
+          "shape": [
+            1,
+            87,
+            560
+          ]
+        },
+        "generation": {
+          "cap_reached": false,
+          "do_sample": false,
+          "eos_reached": true,
+          "input_embedding_shape": [
+            1,
+            36,
+            1024
+          ],
+          "max_new_tokens": 512,
+          "num_beams": 1,
+          "raw_decoded": "转眼来到偏街的斋饭，我斗闲大飘一次入场。<|im_end|>",
+          "token_ids": [
+            46670,
+            99246,
+            104071,
+            99835,
+            99913,
+            9370,
+            109000,
+            99938,
+            3837,
+            35946,
+            99761,
+            100836,
+            26288,
+            104712,
+            99796,
+            113549,
+            1773,
+            151645
+          ],
+          "tokens": 18
+        },
+        "input_samples": 83486,
+        "logits_dtype": "torch.float32",
+        "raw_text": "转眼来到偏街的斋饭，我斗闲大飘一次入场。",
+        "text": "转眼来到偏街的斋饭，我斗闲大飘一次入场。"
+      },
+      {
+        "duration": 50.8305,
+        "elapsed": 4.934579802000371,
+        "encoder": [
+          {
+            "input_dtype": "torch.float32",
+            "input_frames": 847,
+            "input_shape": [
+              1,
+              847,
+              560
+            ],
+            "output_dtype": "torch.float32",
+            "output_frames": 847
+          }
+        ],
+        "file": "pilot/12.wav",
+        "frontend": {
+          "dtype": "torch.float32",
+          "feature_frames": 847,
+          "input_samples": 813288,
+          "shape": [
+            1,
+            847,
+            560
+          ]
+        },
+        "generation": {
+          "cap_reached": false,
+          "do_sample": false,
+          "eos_reached": true,
+          "input_embedding_shape": [
+            1,
+            131,
+            1024
+          ],
+          "max_new_tokens": 512,
+          "num_beams": 1,
+          "raw_decoded": "走进展览馆，首先看到的是城市的老照片。杨铁原带着大家从入口走到中心，沿途介绍街道和建筑的变化。参观结束后，我们把笔记整理好。走进展览馆，首先看到的是城市的老照片。杨铁原带着大家从入口走到中心，沿途介绍街道和建筑的变化。参观结束后，我们把笔记整理好。走进展览馆，首先看到的是城市的老照片。杨铁原带着大家从入口走到中心，沿途介绍街道和建筑的变化。参观结束后，我们把笔记整理好。明天再回到学校。<|im_end|>",
+          "token_ids": [
+            104400,
+            102475,
+            99682,
+            3837,
+            101140,
+            101038,
+            100146,
+            107581,
+            91777,
+            102184,
+            1773,
+            101058,
+            100164,
+            52129,
+            104038,
+            99466,
+            45181,
+            105333,
+            104990,
+            99488,
+            3837,
+            114329,
+            100157,
+            104079,
+            33108,
+            99893,
+            104896,
+            1773,
+            104682,
+            80565,
+            33447,
+            3837,
+            97639,
+            99360,
+            103263,
+            104387,
+            52801,
+            1773,
+            104400,
+            102475,
+            99682,
+            3837,
+            101140,
+            101038,
+            100146,
+            107581,
+            91777,
+            102184,
+            1773,
+            101058,
+            100164,
+            52129,
+            104038,
+            99466,
+            45181,
+            105333,
+            104990,
+            99488,
+            3837,
+            114329,
+            100157,
+            104079,
+            33108,
+            99893,
+            104896,
+            1773,
+            104682,
+            80565,
+            33447,
+            3837,
+            97639,
+            99360,
+            103263,
+            104387,
+            52801,
+            1773,
+            104400,
+            102475,
+            99682,
+            3837,
+            101140,
+            101038,
+            100146,
+            107581,
+            91777,
+            102184,
+            1773,
+            101058,
+            100164,
+            52129,
+            104038,
+            99466,
+            45181,
+            105333,
+            104990,
+            99488,
+            3837,
+            114329,
+            100157,
+            104079,
+            33108,
+            99893,
+            104896,
+            1773,
+            104682,
+            80565,
+            33447,
+            3837,
+            97639,
+            99360,
+            103263,
+            104387,
+            52801,
+            1773,
+            104807,
+            87256,
+            102112,
+            100344,
+            1773,
+            151645
+          ],
+          "tokens": 120
+        },
+        "input_samples": 813288,
+        "logits_dtype": "torch.float32",
+        "raw_text": "走进展览馆，首先看到的是城市的老照片。杨铁原带着大家从入口走到中心，沿途介绍街道和建筑的变化。参观结束后，我们把笔记整理好。走进展览馆，首先看到的是城市的老照片。杨铁原带着大家从入口走到中心，沿途介绍街道和建筑的变化。参观结束后，我们把笔记整理好。走进展览馆，首先看到的是城市的老照片。杨铁原带着大家从入口走到中心，沿途介绍街道和建筑的变化。参观结束后，我们把笔记整理好。明天再回到学校。",
+        "text": "走进展览馆，首先看到的是城市的老照片。杨铁原带着大家从入口走到中心，沿途介绍街道和建筑的变化。参观结束后，我们把笔记整理好。走进展览馆，首先看到的是城市的老照片。杨铁原带着大家从入口走到中心，沿途介绍街道和建筑的变化。参观结束后，我们把笔记整理好。走进展览馆，首先看到的是城市的老照片。杨铁原带着大家从入口走到中心，沿途介绍街道和建筑的变化。参观结束后，我们把笔记整理好。明天再回到学校。"
+      }
+    ],
+    "runtime": {
+      "backend": "funasr-nano-native",
+      "checkpoint_audit": {
+        "loaded_keys": 1261,
+        "missing_parameter_groups": 0,
+        "unique_parameter_groups": 1260
+      },
+      "cpu_threads": 8,
+      "ctc_alignment_enabled": false,
+      "decoding": {
+        "do_sample": false,
+        "max_new_tokens": 512,
+        "num_beams": 1
+      },
+      "generation_config": {
+        "_from_model_config": true,
+        "assistant_confidence_threshold": 0.4,
+        "assistant_early_exit": null,
+        "assistant_lookbehind": 10,
+        "bad_words_ids": null,
+        "begin_suppress_tokens": null,
+        "bos_token_id": 151643,
+        "cache_config": null,
+        "cache_implementation": null,
+        "constraints": null,
+        "decoder_start_token_id": null,
+        "disable_compile": false,
+        "diversity_penalty": 0.0,
+        "do_sample": false,
+        "dola_layers": null,
+        "early_stopping": false,
+        "encoder_no_repeat_ngram_size": 0,
+        "encoder_repetition_penalty": 1.0,
+        "eos_token_id": 151645,
+        "epsilon_cutoff": 0.0,
+        "eta_cutoff": 0.0,
+        "exponential_decay_length_penalty": null,
+        "force_words_ids": null,
+        "forced_bos_token_id": null,
+        "forced_eos_token_id": null,
+        "guidance_scale": null,
+        "is_assistant": false,
+        "length_penalty": 1.0,
+        "low_memory": null,
+        "max_length": 20,
+        "max_matching_ngram_size": null,
+        "max_new_tokens": null,
+        "max_time": null,
+        "min_length": 0,
+        "min_new_tokens": null,
+        "min_p": null,
+        "no_repeat_ngram_size": 0,
+        "num_assistant_tokens": 20,
+        "num_assistant_tokens_schedule": "constant",
+        "num_beam_groups": 1,
+        "num_beams": 1,
+        "num_return_sequences": 1,
+        "output_attentions": false,
+        "output_hidden_states": false,
+        "output_logits": null,
+        "output_scores": false,
+        "pad_token_id": null,
+        "penalty_alpha": null,
+        "prefill_chunk_size": null,
+        "prompt_lookup_num_tokens": null,
+        "remove_invalid_values": false,
+        "renormalize_logits": false,
+        "repetition_penalty": 1.0,
+        "return_dict_in_generate": false,
+        "return_legacy_cache": null,
+        "sequence_bias": null,
+        "stop_strings": null,
+        "suppress_tokens": null,
+        "target_lookbehind": 10,
+        "temperature": 1.0,
+        "token_healing": false,
+        "top_k": 50,
+        "top_p": 1.0,
+        "transformers_version": "4.57.6",
+        "typical_p": 1.0,
+        "use_cache": true,
+        "watermarking_config": null
+      },
+      "itn": true,
+      "native_prompt": "语音转写成中文：",
+      "parameter_count": 829791840,
+      "parameter_dtype": "torch.float32",
+      "precision": "fp32",
+      "revision": "272c57b82523ada6fd87095e955f8e29100979ab",
+      "source_revision": "5df2b86c73d19fb9afca24411e4a052d9113e619",
+      "tf32_flags": {
+        "cudnn": true,
+        "matmul": false
+      }
+    },
+    "timing_note": "Instrumented development Smoke; not formal efficiency evidence"
+  },
+  "pilot": {
+    "stage": "pilot",
+    "experiment_id": "4ea58ba0bcc01e66763ece39998adea5ddffbd3d1940b33abcae2b87606e5a9f",
+    "manifest_sha256": "38c0cffe80734f92b283aa39552bb2996fed60125a04d0e75f9770d9f0bb3ffe",
+    "metrics": {
+      "macro_depth_cer": 15.155702272266689,
+      "mean_latency": 1.9996791599169228,
+      "overall_cer": 7.261146496815287,
+      "peak_gpu_memory": 3866.0,
+      "rtf": 0.10685492442392731,
+      "std_depth_cer": 11.786296053042674,
+      "worst_depth_cer": 31.818181818181817
+    },
+    "independently_recomputed": {
+      "overall_cer": 7.261146496815287,
+      "macro_depth_cer": 15.155702272266689,
+      "worst_depth_cer": 31.818181818181817,
+      "std_depth_cer": 11.786296053042674,
+      "rtf": 0.1068549244239273,
+      "mean_latency": 1.9996791599169228,
+      "peak_gpu_memory": 3866.0
+    },
+    "prediction_mismatches": 0,
+    "counts_per_run": [
+      12,
+      12,
+      12
+    ],
+    "pcm_overlap_counts": [
+      0,
+      0,
+      0
+    ],
+    "nvml": [
+      {
+        "run": 1,
+        "num_samples": 1564,
+        "invalid": 0,
+        "foreign_pids": [],
+        "interval_ms": {
+          "mean": 20.128403397952656,
+          "p95": 20.1534752,
+          "max": 26.721448
+        },
+        "peak_mib": 3866.0
+      },
+      {
+        "run": 2,
+        "num_samples": 1538,
+        "invalid": 0,
+        "foreign_pids": [],
+        "interval_ms": {
+          "mean": 20.13649390175667,
+          "p95": 20.1600358,
+          "max": 33.287617
+        },
+        "peak_mib": 3866.0
+      },
+      {
+        "run": 3,
+        "num_samples": 1578,
+        "invalid": 0,
+        "foreign_pids": [],
+        "interval_ms": {
+          "mean": 20.125817522511095,
+          "p95": 20.1448342,
+          "max": 27.215894
+        },
+        "peak_mib": 3866.0
+      }
+    ],
+    "empty": 0,
+    "single_character": 0,
+    "max_latency": 5.250430645999586
+  },
+  "scoring_equivalence_cases": 2741,
+  "tests": {
+    "FunASRNano": "118 passed; 8 subtests passed; live CUDA/NVML enabled",
+    "SEWATER": "118 passed; live CUDA/NVML enabled"
+  },
+  "formal_inference_executed": false,
+  "formal_policy": "Manual execution by user only",
+  "limits": [
+    "Native generic task/language prompt and ITN=True; no domain terminology, reference context, external hotwords/VAD/LM.",
+    "Native CTC/timestamp branch explicitly disabled; all retained parameter groups confirmed initialized by checkpoint load callback.",
+    "Native WavFrontend default dither=1.0 retained, seed=42 and ncpu=8 fixed; no extra noise augmentation.",
+    "FP32 residency and observed frontend/encoder/logits. Native construction initially loads LLM according to checkpoint configuration before FP32 inference; this is not a claim of higher-precision pretrained weights.",
+    "Smoke records real generated token IDs/EOS; timed Pilot workers do not record generation termination metadata.",
+    "Instrumented Smoke overhead is excluded from Pilot/formal efficiency records.",
+    "Two failed API-compatibility Smoke attempts were archived; no historical result overwritten.",
+    "Python Unicode databases differ globally, but tested 2741 scoring cases match exactly.",
+    "Synthetic development audio results do not establish real heliox-domain accuracy.",
+    "GPU peak is sampled observation; approximately 9.13 MiB allocation remains after instrumented close until process exit.",
+    "Pretraining-data overlap with heliox corpus is UNKNOWN."
+  ],
+  "registered_enabled": true,
+  "registry_sha256": "fad76d636408f85a9d47b8bfa2fcafa68ca864f88289c4e6670f567ae683544c",
+  "changed_files": [
+    "benchmark/adapters/fun_nano.py",
+    "scripts/smoke_fun_nano.py",
+    "scripts/verify_fun_nano.py",
+    "tests/test_fun_nano.py",
+    "config/model_registry.yaml"
+  ],
+  "final_gpu": {
+    "memory_used_mib": 14,
+    "utilization_percent": 0,
+    "compute_processes": []
+  },
+  "frozen_manifest_sha256": "2ac57842a6be5f82d0d7935d7c4d7dba6bdb41c6327bd7b87575425c34ef7e9a"
+}
