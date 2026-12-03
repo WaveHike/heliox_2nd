@@ -18,7 +18,8 @@ class WhisperAdapter(ASRAdapter):
             raise RuntimeError("adapter already loaded")
         if (cfg["device"] != "cuda:0" or cfg["requested_precision"] != "fp16"
                 or cfg["batch_size"] != 1 or cfg["task"] != "transcribe" or cfg["language"] != "zh"
-                or cfg["checkpoint_id"] != "openai/whisper-large-v3" or cfg.get("quantization")
+                or cfg["checkpoint_id"] not in {"openai/whisper-large-v3", "openai/whisper-small", "openai/whisper-large-v3-turbo",
+                                                "openai/whisper-medium", "openai/whisper-base", "openai/whisper-tiny"} or cfg.get("quantization")
                 or any(cfg[k] for k in ("hotword_enabled", "vad_enabled", "external_lm_enabled"))):
             raise ValueError("unsupported Whisper protocol")
         opts = cfg["decoding"]
@@ -29,13 +30,14 @@ class WhisperAdapter(ASRAdapter):
             raise ValueError("expected deterministic greedy decoding without prompts")
         self.options = dict(opts, fp16=True, language=cfg["language"], task=cfg["task"], verbose=None)
         path = Path(cfg["local_model_path"])
-        expected = whisper._MODELS["large-v3"].split("/")[-2]
+        model_name = cfg["checkpoint_id"][len("openai/whisper-"):]
+        expected = whisper._MODELS[model_name].split("/")[-2]
         digest = hashlib.sha256()
         with path.open("rb") as stream:
             for chunk in iter(lambda: stream.read(8 << 20), b""):
                 digest.update(chunk)
         if not (digest.hexdigest() == cfg["revision"] == cfg["checkpoint_sha256"] == expected):
-            raise ValueError("official Whisper-large-v3 checkpoint SHA-256 mismatch")
+            raise ValueError("official Whisper checkpoint SHA-256 mismatch")
         self.device = cfg["device"]
         self.engine = whisper.load_model(str(path), device=self.device).eval()
         params = list(self.engine.parameters())
@@ -44,7 +46,7 @@ class WhisperAdapter(ASRAdapter):
         return dict(backend="openai-whisper", backend_version=whisper.__version__, precision="fp16",
                     parameter_dtype="float32", frontend_input="float32", revision=expected,
                     parameter_count=sum(p.numel() for p in params), weight_bytes=path.stat().st_size,
-                    decoding=self.options, window_seconds=30)
+                    decoding=self.options, window_seconds=30, n_mels=self.engine.dims.n_mels)
 
     def transcribe(self, waveform, sample_rate):
         self.raw_text = None

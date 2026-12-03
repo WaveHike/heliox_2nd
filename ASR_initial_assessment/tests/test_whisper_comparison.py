@@ -83,13 +83,14 @@ def test_bad_whisper_audio_and_valid_empty_prediction():
             adapter.transcribe(waveform, rate)
 
 
-def test_whisper_rejects_unverified_weights_and_prompts(tmp_path):
+@pytest.mark.parametrize("model_id", ["whisper_large_v3", "whisper_small", "whisper_large_v3_turbo", "whisper_medium", "whisper_base", "whisper_tiny"])
+def test_whisper_rejects_unverified_weights_and_prompts(tmp_path, model_id):
     import yaml
     from benchmark.adapters.whisper import WhisperAdapter
     from benchmark.runner import PROJECT
     cfg = yaml.safe_load((PROJECT / "config/model_registry.yaml").read_text())
     model = dict(cfg["defaults"])
-    model.update(cfg["models"]["whisper_large_v3"])
+    model.update(cfg["models"][model_id])
     f = tmp_path / "large-v3.pt"
     f.write_bytes(b"untrusted fixture")
     model["local_model_path"] = str(f)
@@ -155,26 +156,43 @@ def test_multi_model_plots(tmp_path):
     assert {p.stem for p in out.glob("*.png") if p.stat().st_size > 0} == set(report.FIGURES)
 
 
-def test_accepted_whisper_pilot_precision_and_long_input():
+def check_whisper_pilot_precision_and_long_input(model_id):
     import json
     import yaml
     from benchmark.dataset import load_pilot_manifest
     from scripts import summarize_results as report
     root = report.PROJECT / "results"
-    pilot = report.result_directory(root, "whisper_large_v3", "pilot", "fp16_v1")
+    pilot = report.result_directory(root, model_id, "pilot", "fp16_v1")
     if not (pilot / "summary.json").is_file():
         pytest.skip("accepted Whisper pilot unavailable")
     dev = report.PROJECT / "development/sensevoice/sensevoice_dev.jsonl"
     rows = load_pilot_manifest(dev, dev.parent, report.FROZEN)
-    summary, observations, _ = report.verify_experiment(pilot, "whisper_large_v3", dev, rows, "pilot_v1")
+    summary, observations, _ = report.verify_experiment(pilot, model_id, dev, rows, "pilot_v1")
     assert summary["precision"] == "fp16" and len(observations) == 3
-    smoke = json.loads((root / "whisper_large_v3/smoke/fp16/smoke.json").read_text())
+    smoke = json.loads((root / model_id / "smoke/fp16/smoke.json").read_text())
     longest = max(rows, key=lambda row: row["audio_duration"])
     measured, = (item for item in smoke["rows"] if item["file"] == longest["audio_path"])
     assert measured["audio_duration"] == longest["audio_duration"] > 30
     assert len(measured["encoder_windows"]) >= 2 and max(measured["segment_ends"]) > 30
     assert all(w["input_dtype"] == w["output_dtype"] == "torch.float16" for w in measured["encoder_windows"])
-    cfg = yaml.safe_load((report.PROJECT / "config/model_registry.yaml").read_text())["models"]["whisper_large_v3"]
-    assert cfg["enabled"] and cfg["decoding"].items() <= smoke["runtime"]["decoding"].items()
+    cfg = yaml.safe_load((report.PROJECT / "config/model_registry.yaml").read_text())["models"][model_id]
+    assert cfg["decoding"].items() <= smoke["runtime"]["decoding"].items()
     assert cfg["parameter_count"] == smoke["runtime"]["parameter_count"]
     assert cfg["checkpoint_sha256"] == cfg["revision"] == smoke["runtime"]["revision"]
+    return cfg
+
+
+def test_accepted_whisper_pilot_precision_and_long_input():
+    cfg = check_whisper_pilot_precision_and_long_input("whisper_large_v3")
+    assert cfg["enabled"]
+
+
+@pytest.mark.parametrize("model_id", ["whisper_medium", "whisper_base", "whisper_tiny"])
+def test_additional_whisper_pilots_preserve_historical_decoding(model_id):
+    import yaml
+    from benchmark.runner import PROJECT
+
+    cfg = check_whisper_pilot_precision_and_long_input(model_id)
+    historical = yaml.safe_load((PROJECT / "config/model_registry.yaml").read_text())["models"]["whisper_large_v3"]
+    assert cfg["decoding"] == historical["decoding"]
+    assert cfg["n_mels"] == 80

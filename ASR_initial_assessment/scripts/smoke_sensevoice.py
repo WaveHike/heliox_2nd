@@ -18,7 +18,7 @@ from benchmark.timing import timed_transcribe
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model-id", choices=("sensevoice_small", "whisper_large_v3", "paraformer_zh"), default="sensevoice_small")
+    parser.add_argument("--model-id", choices=("sensevoice_small", "whisper_large_v3", "whisper_small", "whisper_large_v3_turbo", "whisper_medium", "whisper_base", "whisper_tiny", "paraformer_zh", "paraformer_aishell2", "wenet_conformer", "zipformer_transducer"), default="sensevoice_small")
     parser.add_argument("--registry", type=Path, default=PROJECT / "config/model_registry.yaml")
     parser.add_argument("--precision", choices=("fp16", "fp32"), required=True)
     parser.add_argument("--output-root", type=Path, default=PROJECT / "results")
@@ -28,7 +28,7 @@ def main():
     cfg.update(registry["models"][args.model_id], requested_precision=args.precision)
     env = environment(cfg["device"])
     names = ("official_zh.wav", "warmup/01.wav", "warmup/03.wav", "warmup/05.wav")
-    if args.model_id in ("whisper_large_v3", "paraformer_zh"):
+    if args.model_id in ("whisper_large_v3", "whisper_small", "whisper_large_v3_turbo", "whisper_medium", "whisper_base", "whisper_tiny", "paraformer_zh", "paraformer_aishell2", "wenet_conformer", "zipformer_transducer"):
         names = (*names[:3], "pilot/12.wav")
     inputs = {name: file_hash(PROJECT / "development/sensevoice" / name) for name in names}
     sources = [Path(__file__).resolve(), *sorted((PROJECT / "benchmark").rglob("*.py"))]
@@ -53,8 +53,14 @@ def run_smoke(directory, cfg, env, names, experiment_id):
             if report["runtime"]["backend"] == "openai-whisper":
                 def observe_encoder(module, inputs, output):
                     windows.append({"input_dtype": str(inputs[0].dtype), "output_dtype": str(output.dtype),
-                                    "mel_frames": inputs[0].shape[-1]})
+                                    "mel_frames": inputs[0].shape[-1], "n_mels": inputs[0].shape[-2]})
                 adapter.engine.encoder.register_forward_hook(observe_encoder)
+            if cls == "WeNetAdapter":
+                def observe_wenet(module, inputs, output):
+                    windows.append(dict(input_frames=inputs[0].shape[1], valid_frames=inputs[1].item(),
+                                        output_frames=output[0].shape[1], input_dtype=str(inputs[0].dtype),
+                                        output_dtype=str(output[0].dtype), finite=bool(output[0].isfinite().all())))
+                adapter.engine.encoder.register_forward_hook(observe_wenet)
             if cls == "ParaformerAdapter":
                 def observe_frames(module, inputs, output):
                     windows.append(dict(input_frames=inputs[0].shape[1], valid_frames=inputs[1].item(),
@@ -76,7 +82,13 @@ def run_smoke(directory, cfg, env, names, experiment_id):
                     if cls == "ParaformerAdapter":
                         # Pinned WavFrontend: 25 ms frames, 10 ms shift, snip_edges, LFR stride 6.
                         fbank = 1 + (len(samples) - 400) // 160
-                        rows[-1].update(samples=len(samples), expected_lfr_frames=(fbank + 5) // 6,
+                        stride = 1 if cfg["checkpoint_id"].endswith("aishell2-vocab5212-pytorch") else 6
+                        rows[-1].update(samples=len(samples), expected_lfr_frames=(fbank + stride - 1) // stride,
+                                        encoder_calls=list(windows))
+                    elif cls == "ZipformerAdapter":
+                        rows[-1].update(samples=adapter.input_samples, token_timestamps=adapter.timestamps)
+                    elif cls == "WeNetAdapter":
+                        rows[-1].update(samples=adapter.input_samples, feature_frames=adapter.feature_frames,
                                         encoder_calls=list(windows))
                     elif windows:
                         rows[-1].update(encoder_windows=list(windows), segment_seeks=[

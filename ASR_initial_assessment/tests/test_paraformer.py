@@ -36,13 +36,14 @@ def test_reject_bad_rate_and_non_mono_before_decode():
     adapter.engine.generate.assert_not_called()
 
 
-def test_adapter_rejects_wrong_protocol_and_corrupt_assets(tmp_path):
+@pytest.mark.parametrize("model_id", ["paraformer_zh", "paraformer_aishell2"])
+def test_adapter_rejects_wrong_protocol_and_corrupt_assets(tmp_path, model_id):
     import yaml
     from benchmark.adapters.paraformer import ParaformerAdapter
     from benchmark.runner import PROJECT
     cfg = yaml.safe_load((PROJECT / "config/model_registry.yaml").read_text())
     model = dict(cfg["defaults"])
-    model.update(cfg["models"]["paraformer_zh"])
+    model.update(cfg["models"][model_id])
     adapter = ParaformerAdapter()
     for k in ("vad_enabled", "punc_enabled", "external_lm_enabled", "hotword_enabled", "use_itn"):
         with pytest.raises(ValueError, match="protocol"):
@@ -90,3 +91,21 @@ def test_existing_whisper_precision_report(tmp_path, monkeypatch):
     monkeypatch.setattr(report, "figures", lambda folder, *args: folder.mkdir())
     out = report.generate(tmp_path, report.PROJECT / "config/model_registry.yaml", {"whisper_large_v3": "fp16_v1"})
     assert "FP16/FP32 mixed (FP32 weights)" in (out / "paper_main_table.md").read_text()
+
+
+def test_aishell2_full_length_fp32_development_evidence():
+    import json
+    from benchmark.runner import PROJECT
+
+    path = PROJECT / "results/paraformer_aishell2/smoke/fp32/smoke.json"
+    if not path.exists():
+        pytest.skip("AISHELL2 smoke evidence unavailable")
+    smoke = json.loads(path.read_text())
+    assert "error" not in smoke and smoke["runtime"]["parameter_dtype"] == "torch.float32"
+    assert max(r["audio_duration"] for r in smoke["rows"]) == 50.8305
+    for row in smoke["rows"]:
+        call, = row["encoder_calls"]
+        assert call["valid_frames"] == call["input_frames"] == row["expected_lfr_frames"]
+        assert call["output_frames"] == ((call["input_frames"] - 1) // 2 - 1) // 2
+        assert call["finite"]
+        assert all(call[k] == "torch.float32" for k in ("input_dtype", "output_dtype", "decoder_input_dtype", "logits_dtype"))
