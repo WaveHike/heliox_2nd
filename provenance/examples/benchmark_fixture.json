@@ -1,0 +1,17 @@
+{
+  "root": "../../ASR_initial_assessment",
+  "sources": [
+    "benchmark/**/*.py",
+    "config/*.py",
+    "config/metrics_config.yaml",
+    "scripts/build_manifest.py",
+    "tests/mock_experiment.py",
+    "tests/test_dataset.py",
+    "tests/__init__.py"
+  ],
+  "experiment_type": "mock_benchmark",
+  "result_version": "cpu-v1",
+  "benchmark": {
+    "fixture": true
+  }
+}

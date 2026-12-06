@@ -1,0 +1,13 @@
+{
+  "root": ".",
+  "sources": [
+    "reduce.py",
+    "numbers.json"
+  ],
+  "entry": "reduce.py",
+  "experiment_type": "reduce",
+  "result_version": "cpu-demo",
+  "config": {
+    "steps": 3
+  }
+}

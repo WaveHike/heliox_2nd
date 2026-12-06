@@ -1,0 +1,13 @@
+{
+  "root": ".",
+  "sources": [
+    "iterate.py",
+    "numbers.json"
+  ],
+  "entry": "iterate.py",
+  "experiment_type": "iterate",
+  "result_version": "cpu-demo",
+  "config": {
+    "steps": 3
+  }
+}
