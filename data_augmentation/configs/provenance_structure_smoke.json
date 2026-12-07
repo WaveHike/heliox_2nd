@@ -1,0 +1,34 @@
+{
+  "root": "../..",
+  "entry": "data_augmentation/scripts/provenance_structure_smoke.py",
+  "sources": [
+    "data_augmentation/scripts/provenance_structure_smoke.py",
+    "data_augmentation/audio_augmentation/__init__.py",
+    "data_augmentation/audio_augmentation/transforms.py",
+    "data_augmentation/data_preparation/__init__.py",
+    "data_augmentation/data_preparation/dataset_config.py",
+    "data_augmentation/data_preparation/inventory_batches.py",
+    "data_augmentation/dataset_builder/__init__.py",
+    "data_augmentation/dataset_builder/contracts.py",
+    "data_augmentation/dataset_builder/export_layout.py",
+    "data_augmentation/configs/datasets/*.yaml",
+    "data_augmentation/configs/bindings/*.jsonl",
+    "data_augmentation/configs/gas_profiles/*.json",
+    "data_augmentation/configs/experiments/*.yaml",
+    "data_augmentation/configs/provenance_structure_smoke.json",
+    "data_augmentation/data_preparation/validate_dataset.py",
+    "data_augmentation/dataset_builder/audio_manifest.py",
+    "data_augmentation/dataset_builder/group_by_depth.py",
+    "data_augmentation/quality_control/*.py",
+    "data_augmentation/acoustic_analysis/*.py",
+    "data_augmentation/tests/*.py"
+  ],
+  "experiment_type": "augmentation_structure_synthetic_smoke",
+  "result_version": "structure_v21",
+  "config": {
+    "seed": 1337,
+    "fixture_only": true,
+    "models": "none",
+    "real_corpus_rescan": false
+  }
+}

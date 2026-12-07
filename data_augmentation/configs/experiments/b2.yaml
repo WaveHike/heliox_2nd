@@ -1,0 +1,7 @@
+schema_version: 1
+experiment_id: b2_inventory_v21
+datasets:
+- ../datasets/heliox_b2.yaml
+purpose: inventory_only
+split_policy: preserve_frozen_no_auto_train
+seed: 1337

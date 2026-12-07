@@ -1,0 +1,40 @@
+schema_version: 1
+dataset_id: heliox_b1
+root: /media/xlt/203A28373A280C7A/heliox_2nd/dataset/processed/heliox_data_processed_b1_16k_mono
+layout: b1_sentences
+gas_profile: ../gas_profiles/heliox_b1_gas_profile.json
+conditions:
+- condition_id: b1_legacy_221m
+  depth_m: 221
+- condition_id: b1_legacy_192m
+  depth_m: 192
+- condition_id: b1_legacy_162m
+  depth_m: 162
+- condition_id: b1_legacy_130m
+  depth_m: 130
+- condition_id: b1_legacy_114m
+  depth_m: 114
+- condition_id: b1_legacy_88m
+  depth_m: 88
+- condition_id: b1_legacy_65m
+  depth_m: 65
+- condition_id: b1_legacy_44m
+  depth_m: 44
+- condition_id: b1_legacy_25m
+  depth_m: 25
+- condition_id: b1_legacy_12m
+  depth_m: 12
+protected_manifests:
+- /media/xlt/203A28373A280C7A/heliox_2nd/ASR_initial_assessment/manifests/heliox1_benchmark_v1.jsonl
+history_manifests:
+- /media/xlt/203A28373A280C7A/SEWATER_ASR/DataSets/json_storage/heliox_dataset_all/hybrid_split_no_prior/heliox_all_hybrid_train.jsonl
+- /media/xlt/203A28373A280C7A/SEWATER_ASR/DataSets/json_storage/heliox_dataset_all/hybrid_split_no_prior/heliox_all_hybrid_val.jsonl
+- /media/xlt/203A28373A280C7A/SEWATER_ASR/DataSets/json_storage/heliox_dataset_all/hybrid_split_no_prior/heliox_all_hybrid_test.jsonl
+- /media/xlt/203A28373A280C7A/SEWATER_ASR/DataSets/json_storage/heliox_dataset_all/hybrid_split_no_prior_depth_holdout_val114_test130/heliox_all_hybrid_train.jsonl
+- /media/xlt/203A28373A280C7A/SEWATER_ASR/DataSets/json_storage/heliox_dataset_all/hybrid_split_no_prior_depth_holdout_val114_test130/heliox_all_hybrid_val.jsonl
+- /media/xlt/203A28373A280C7A/SEWATER_ASR/DataSets/json_storage/heliox_dataset_all/hybrid_split_no_prior_depth_holdout_val114_test130/heliox_all_hybrid_test.jsonl
+identity_status: local_labels_only
+source_metadata:
+- normalization_report.json
+condition_binding_source: 用户确认B1表仅适用B1；显式枚举当前录音对应的历史深度条件，未经实测核验；同深度新增条件必须重新逐录音绑定。
+condition_bindings_file: ../bindings/heliox_b1_conditions.jsonl

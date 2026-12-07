@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "dataset_id": "heliox_b1",
+  "count": 391,
+  "canonical_mapping_sha256": "47ac91ce79faa49a8ad1a3dfe00edd9e9a1469b0796c8b34d17361828fdb81bd",
+  "source_config_sha256": "32ed7931724f8826cbcee9e2312b239f0e6bc3851378054b2a0731bfb977e24d",
+  "source": "V2.1 S1 inline condition_bindings; mapping migration only; conditions remain unverified"
+}

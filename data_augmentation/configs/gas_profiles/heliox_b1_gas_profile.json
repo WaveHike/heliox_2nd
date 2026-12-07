@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "dataset_id": "heliox_b1",
+  "profile_id": "heliox_b1_legacy_v1",
+  "source": {
+    "kind": "legacy_project_table",
+    "original_path": "configs/depth_concentration.json",
+    "sha256": "a9a10fd1e14369ca0eac993bf578fe95feb6d4d7ccbf9539322ff047a50e8203",
+    "legacy_payload_text": "[\n  {\n    \"深度(m)\": 221,\n    \"氧浓度\": \"2.19%\",\n    \"氦浓度\": \"97.80%\"\n  },\n  {\n    \"深度(m)\": 192,\n    \"氧浓度\": \"2.50%\",\n    \"氦浓度\": \"97.50%\"\n  },\n  {\n    \"深度(m)\": 162,\n    \"氧浓度\": \"2.92%\",\n    \"氦浓度\": \"97.10%\"\n  },\n  {\n    \"深度(m)\": 130,\n    \"氧浓度\": \"3.56%\",\n    \"氦浓度\": \"96.40%\"\n  },\n  {\n    \"深度(m)\": 114,\n    \"氧浓度\": \"4.10%\",\n    \"氦浓度\": \"95.90%\"\n  },\n  {\n    \"深度(m)\": 88,\n    \"氧浓度\": \"5.08%\",\n    \"氦浓度\": \"94.90%\"\n  },\n  {\n    \"深度(m)\": 65,\n    \"氧浓度\": \"6.57%\",\n    \"氦浓度\": \"93.40%\"\n  },\n  {\n    \"深度(m)\": 44,\n    \"氧浓度\": \"9.37%\",\n    \"氦浓度\": \"90.60%\"\n  },\n  {\n    \"深度(m)\": 25,\n    \"氧浓度\": \"14.28%\",\n    \"氦浓度\": \"85.70%\"\n  },\n  {\n    \"深度(m)\": 12,\n    \"氧浓度\": \"21.00%\",\n    \"氦浓度\": \"79.00%\"\n  }\n]",
+    "parameter_source": "原项目气体参数表；用户确认仅适用于B1。原表未给出实验报告或测量凭证。",
+    "measured_evidence": null
+  },
+  "fraction_sum_tolerance": 0.001,
+  "conditions": [
+    {
+      "condition_id": "b1_legacy_221m",
+      "depth_m": 221,
+      "oxygen_fraction": 0.0219,
+      "helium_fraction": 0.978,
+      "nitrogen_fraction": null,
+      "pressure_mpa": null,
+      "temperature_c": null,
+      "parameter_source": "source.legacy_payload_text",
+      "confidence": "unknown",
+      "measured_verified": false
+    },
+    {
+      "condition_id": "b1_legacy_192m",
+      "depth_m": 192,
+      "oxygen_fraction": 0.025,
+      "helium_fraction": 0.975,
+      "nitrogen_fraction": null,
+      "pressure_mpa": null,
+      "temperature_c": null,
+      "parameter_source": "source.legacy_payload_text",
+      "confidence": "unknown",
+      "measured_verified": false
+    },
+    {
+      "condition_id": "b1_legacy_162m",
+      "depth_m": 162,
+      "oxygen_fraction": 0.0292,
+      "helium_fraction": 0.971,
+      "nitrogen_fraction": null,
+      "pressure_mpa": null,
+      "temperature_c": null,
+      "parameter_source": "source.legacy_payload_text",
+      "confidence": "unknown",
+      "measured_verified": false
+    },
+    {
+      "condition_id": "b1_legacy_130m",
+      "depth_m": 130,
+      "oxygen_fraction": 0.0356,
+      "helium_fraction": 0.964,
+      "nitrogen_fraction": null,
+      "pressure_mpa": null,
+      "temperature_c": null,
+      "parameter_source": "source.legacy_payload_text",
+      "confidence": "unknown",
+      "measured_verified": false
+    },
+    {
+      "condition_id": "b1_legacy_114m",
+      "depth_m": 114,
+      "oxygen_fraction": 0.041,
+      "helium_fraction": 0.959,
+      "nitrogen_fraction": null,
+      "pressure_mpa": null,
+      "temperature_c": null,
+      "parameter_source": "source.legacy_payload_text",
+      "confidence": "unknown",
+      "measured_verified": false
+    },
+    {
+      "condition_id": "b1_legacy_88m",
+      "depth_m": 88,
+      "oxygen_fraction": 0.0508,
+      "helium_fraction": 0.949,
+      "nitrogen_fraction": null,
+      "pressure_mpa": null,
+      "temperature_c": null,
+      "parameter_source": "source.legacy_payload_text",
+      "confidence": "unknown",
+      "measured_verified": false
+    },
+    {
+      "condition_id": "b1_legacy_65m",
+      "depth_m": 65,
+      "oxygen_fraction": 0.0657,
+      "helium_fraction": 0.934,
+      "nitrogen_fraction": null,
+      "pressure_mpa": null,
+      "temperature_c": null,
+      "parameter_source": "source.legacy_payload_text",
+      "confidence": "unknown",
+      "measured_verified": false
+    },
+    {
+      "condition_id": "b1_legacy_44m",
+      "depth_m": 44,
+      "oxygen_fraction": 0.0937,
+      "helium_fraction": 0.906,
+      "nitrogen_fraction": null,
+      "pressure_mpa": null,
+      "temperature_c": null,
+      "parameter_source": "source.legacy_payload_text",
+      "confidence": "unknown",
+      "measured_verified": false
+    },
+    {
+      "condition_id": "b1_legacy_25m",
+      "depth_m": 25,
+      "oxygen_fraction": 0.1428,
+      "helium_fraction": 0.857,
+      "nitrogen_fraction": null,
+      "pressure_mpa": null,
+      "temperature_c": null,
+      "parameter_source": "source.legacy_payload_text",
+      "confidence": "unknown",
+      "measured_verified": false
+    },
+    {
+      "condition_id": "b1_legacy_12m",
+      "depth_m": 12,
+      "oxygen_fraction": 0.21,
+      "helium_fraction": 0.79,
+      "nitrogen_fraction": null,
+      "pressure_mpa": null,
+      "temperature_c": null,
+      "parameter_source": "source.legacy_payload_text",
+      "confidence": "unknown",
+      "measured_verified": false
+    }
+  ]
+}

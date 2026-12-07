@@ -1,0 +1,102 @@
+schema_version: 1
+dataset_id: heliox_b2
+root: /media/xlt/203A28373A280C7A/heliox_2nd/dataset/processed/heliox_dataset2_processed1
+layout: b2_recordings
+gas_profile: null
+gas_status: unknown
+conditions:
+- condition_id: b2_capture_0m
+  depth_m: 0
+  status: capture_metadata_unverified
+- condition_id: b2_capture_4m
+  depth_m: 4
+  status: capture_metadata_unverified
+- condition_id: b2_capture_14m
+  depth_m: 14
+  status: capture_metadata_unverified
+- condition_id: b2_capture_20m
+  depth_m: 20
+  status: capture_metadata_unverified
+- condition_id: b2_capture_32m
+  depth_m: 32
+  status: capture_metadata_unverified
+- condition_id: b2_capture_38m
+  depth_m: 38
+  status: capture_metadata_unverified
+- condition_id: b2_capture_51m
+  depth_m: 51
+  status: capture_metadata_unverified
+- condition_id: b2_capture_57m
+  depth_m: 57
+  status: capture_metadata_unverified
+- condition_id: b2_capture_70m
+  depth_m: 70
+  status: capture_metadata_unverified
+- condition_id: b2_capture_77m
+  depth_m: 77
+  status: capture_metadata_unverified
+- condition_id: b2_capture_97m
+  depth_m: 97
+  status: capture_metadata_unverified
+- condition_id: b2_capture_112m
+  depth_m: 112
+  status: capture_metadata_unverified
+- condition_id: b2_capture_118m
+  depth_m: 118
+  status: capture_metadata_unverified
+- condition_id: b2_capture_133m
+  depth_m: 133
+  status: capture_metadata_unverified
+- condition_id: b2_capture_139m
+  depth_m: 139
+  status: capture_metadata_unverified
+- condition_id: b2_capture_156m
+  depth_m: 156
+  status: capture_metadata_unverified
+- condition_id: b2_capture_162m
+  depth_m: 162
+  status: capture_metadata_unverified
+- condition_id: b2_capture_179m
+  depth_m: 179
+  status: capture_metadata_unverified
+- condition_id: b2_capture_186m
+  depth_m: 186
+  status: capture_metadata_unverified
+- condition_id: b2_capture_202m
+  depth_m: 202
+  status: capture_metadata_unverified
+- condition_id: b2_capture_208m
+  depth_m: 208
+  status: capture_metadata_unverified
+- condition_id: b2_capture_225m
+  depth_m: 225
+  status: capture_metadata_unverified
+- condition_id: b2_capture_233m
+  depth_m: 233
+  status: capture_metadata_unverified
+- condition_id: b2_capture_250m
+  depth_m: 250
+  status: capture_metadata_unverified
+- condition_id: b2_capture_258m
+  depth_m: 258
+  status: capture_metadata_unverified
+- condition_id: b2_capture_276m
+  depth_m: 276
+  status: capture_metadata_unverified
+- condition_id: b2_capture_284m
+  depth_m: 284
+  status: capture_metadata_unverified
+- condition_id: b2_capture_295m
+  depth_m: 295
+  status: capture_metadata_unverified
+- condition_id: b2_capture_300m
+  depth_m: 300
+  status: capture_metadata_unverified
+protected_manifests: []
+history_manifests: []
+identity_status: local_labels_only
+source_metadata:
+- depth_metadata.jsonl
+- file_changes.jsonl
+- metadata/source_manifest.json
+notes: 条件标识仅为当前目录采集组；不同session/气体条件必须新增condition_id。目录注释的氧浓度/温度不自动用作已核验气体表。

@@ -1,0 +1,3 @@
+schema_version: 1
+experiment: experiments/b1_b2.yaml
+purpose: inventory_only

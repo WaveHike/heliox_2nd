@@ -1,0 +1,25 @@
+{
+  "root": "../..",
+  "entry": "data_augmentation/scripts/inventory_provenance.py",
+  "sources": [
+    "data_augmentation/scripts/inventory_provenance.py",
+    "data_augmentation/data_preparation/__init__.py",
+    "data_augmentation/data_preparation/dataset_config.py",
+    "data_augmentation/data_preparation/inventory_batches.py",
+    "data_augmentation/configs/pipeline.yaml",
+    "data_augmentation/configs/datasets/*.yaml",
+    "data_augmentation/configs/gas_profiles/*.json",
+    "data_augmentation/configs/experiments/*.yaml",
+    "data_augmentation/configs/bindings/*.jsonl"
+  ],
+  "experiment_type": "heliox_dataset_inventory",
+  "result_version": "inventory_v21",
+  "args": [
+    "--experiment",
+    "data_augmentation/configs/experiments/b1_b2.yaml"
+  ],
+  "config": {
+    "seed": 1337,
+    "purpose": "inventory_only_no_generation"
+  }
+}
